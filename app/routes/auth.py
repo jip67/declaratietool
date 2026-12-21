@@ -55,7 +55,9 @@ def login(
     next: str = Form("/portal"),
     db: Session = Depends(get_db),
 ):
-    key = email.strip().lower()
+    # Inloggen mag ook met een extra adres; de blokkering telt per gebruiker, niet per adres.
+    user = workflow.user_by_email(db, email)
+    key = user.email if user is not None else email.strip().lower()
     ip = request.client.host if request.client else "?"
     ip_key = "ip:" + ip
     agent = request.headers.get("user-agent", "")
@@ -65,7 +67,6 @@ def login(
             request, "login.html", request_language(request), status_code=429,
             next=_safe_next(next), error="error.login_locked",
         )
-    user = db.scalar(select(User).where(User.email == key))
     if user is None or not user.active or not verify_password(password, user.password_hash):
         if user is None:
             reason = "unknown_user"

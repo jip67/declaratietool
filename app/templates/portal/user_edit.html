@@ -9,6 +9,8 @@
   <form method="post" action="/portal/users/{{ target.id }}">
     <label>{{ t('field.name') }}<input name="name" value="{{ target.name }}" required></label>
     <label>{{ t('field.email') }}<input type="email" name="email" value="{{ target.email }}" required></label>
+    <label>{{ t('users.extra_emails') }}<textarea name="extra_emails" rows="3" autocomplete="off">{{ target.extra_addresses|join('\n') }}</textarea></label>
+    <p class="muted">{{ t('users.extra_emails_help') }}</p>
     <label>{{ t('field.language') }}
       <select name="language">{% for code in languages %}<option value="{{ code }}" {% if code == target.language %}selected{% endif %}>{{ t('lang.' ~ code) }}</option>{% endfor %}</select>
     </label>

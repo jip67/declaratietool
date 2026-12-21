@@ -130,6 +130,17 @@ Voor wie niet veel met computers doet is er een **eenvoudige weergave**, voor vo
 
 Iedereen zet dit zelf aan of uit onder zijn naam (**Eenvoudige weergave**). De beheerder kan het ook per persoon aanzetten onder **Instellingen → Gebruikers → Bewerken**.
 
+## Meerdere e-mailadressen per gebruiker
+
+Heeft iemand meer dan één e-mailadres (bijvoorbeeld een privé- en een werkadres), dan vult de beheerder de extra adressen in onder **Instellingen → Gebruikers → Bewerken → Extra e-mailadressen**, één per regel. Daarna:
+
+- kan die persoon met elk van die adressen inloggen (met hetzelfde wachtwoord);
+- wordt een bon die vanaf een extra adres binnenkomt herkend als van die gebruiker: de declaratie komt op naam van het hoofdadres, met de bewaarde rekeninggegevens, en staat in zijn eigen overzicht;
+- gaat alle mail van de tool naar het hoofdadres;
+- verhuizen declaraties die al eerder vanaf een toegevoegd adres binnenkwamen naar het hoofdadres.
+
+Een adres kan maar bij één gebruiker horen. Alleen een beheerder kan de adressen wijzigen; de gebruiker ziet ze op zijn accountpagina.
+
 ## Meekijken als een andere gebruiker (beheerder)
 
 Onder **Instellingen → Gebruikers** staat bij elke actieve gebruiker de knop **Meekijken**. Je ziet het portaal dan precies zoals die persoon het ziet: dezelfde declaraties, dezelfde taken en dezelfde knoppen. Zo kun je bijvoorbeeld de voorzitter aan de telefoon uitleggen waar hij moet klikken, of controleren wat een lid met de rol Gebruiker ziet.

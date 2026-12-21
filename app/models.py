@@ -81,6 +81,10 @@ class User(Base):
     signature: Mapped[bytes | None] = mapped_column(LargeBinary, nullable=True, deferred=True)
     # Mag de paraaf zetten als de voorzitter zelf een declaratie indient (zie workflow.assign_substitute).
     signs_for_chair: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    # Extra e-mailadressen van deze gebruiker: om in te loggen en om vanaf te declareren (zie UserEmail).
+    extra_emails: Mapped[list["UserEmail"]] = relationship(
+        back_populates="user", cascade="all, delete-orphan", lazy="selectin", order_by="UserEmail.email"
+    )
 
     # Niet opgeslagen: de beheerder die op dit moment met deze gebruiker meekijkt (alleen-lezen).
     viewed_by = None
@@ -105,6 +109,10 @@ class User(Base):
         self.recovery_codes = ""
 
     @property
+    def extra_addresses(self) -> list[str]:
+        return [e.email for e in self.extra_emails]
+
+    @property
     def role_list(self) -> list[Role]:
         return [Role(r) for r in self.roles.split(",") if r]
 
@@ -114,6 +122,22 @@ class User(Base):
     @property
     def is_staff(self) -> bool:
         return any(self.has_role(r) for r in STAFF_ROLES)
+
+
+class UserEmail(Base):
+    """Een extra e-mailadres van een gebruiker.
+
+    Wie vanaf zo'n adres een bon mailt of ermee inlogt, wordt herkend als die gebruiker. De declaratie komt
+    dan op naam van het hoofdadres, zodat de gebruiker al zijn declaraties op één plek ziet. Mail van de
+    tool gaat altijd naar het hoofdadres."""
+
+    __tablename__ = "user_emails"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    email: Mapped[str] = mapped_column(String(255), unique=True, index=True)
+
+    user: Mapped[User] = relationship(back_populates="extra_emails")
 
 
 class Submitter(Base):

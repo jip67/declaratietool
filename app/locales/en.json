@@ -470,5 +470,9 @@
   "substitute.task_note": "{chair} is the chair and submitted this claim themselves. That is why you initial it, instead of the chair.",
   "mail.substitute_task": "\n\nNote: {chair} is the chair and submitted this claim themselves. That is why we ask you to initial it, instead of the chair.",
   "stamp.substitute": "{name} (on behalf of the chair)",
-  "event.substitute_signer": "Initials by substitute (the chair submitted it)"
+  "event.substitute_signer": "Initials by substitute (the chair submitted it)",
+  "error.email_taken": "This email address already belongs to another user.",
+  "users.extra_emails": "Extra email addresses",
+  "users.extra_emails_help": "One address per line. With these addresses someone can also log in and send in receipts; the claim is then filed under the main address above, and mail from the tool always goes to that main address. Earlier claims from an added address move along.",
+  "account.extra_emails": "You can also log in and send receipts from: {addresses}. Mail from the tool goes to {email}. An administrator can change these addresses."
 }
