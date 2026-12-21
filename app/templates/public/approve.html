@@ -15,6 +15,7 @@
     {% if changed %}<p class="error">{{ t('approve_link.changed') }}</p>{% endif %}
     {% if error %}<p class="error">{{ t('error.' ~ error) }}</p>{% endif %}
     <p>{{ t('approve_link.intro') }}</p>
+    {% if claim.substitute_signer_id %}<p class="substitute-note">{{ t('substitute.task_note', chair=claim.submitter.name or claim.submitter.email) }}</p>{% endif %}
     <dl class="details">
       <dt>{{ t('field.submitter') }}</dt><dd>{{ claim.submitter.name or claim.submitter.email }}</dd>
       <dt>{{ t('field.amount') }}</dt><dd>{{ claim.amount_display }}</dd>

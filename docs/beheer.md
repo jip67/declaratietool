@@ -121,6 +121,8 @@ persoonlijke link (`/c/<code>`).
   als grote kaarten.
 - **Goedkeuren via een link** in de mail, zonder inloggen, per voorzitter aan te zetten.
 - **Al getekend door de voorzitter**: een factuur die al getekend binnenkwam slaat de paraafstap over.
+- **Declaratie van de voorzitter zelf**: een ander bestuurslid (per persoon aan te zetten, bij meer
+  mensen willekeurig gekozen) zet de paraaf in plaats van de voorzitter.
 - **Instellingen** (zijbalk):
   - **Gebruikers**: toevoegen, bewerken, uitzetten, verwijderen, 2FA resetten, **Meekijken**
     (alleen-lezen het portaal zien zoals iemand anders het ziet);
@@ -597,6 +599,7 @@ op GitHub; dit is het overzicht.
 | 25 okt | | Voorzitter kan **goedkeuren via een link** in de mail (per persoon aan te zetten) |
 | 1 nov | | **Getekende paraaf** van de voorzitter op de bonnen in plaats van een stempel; paraaf kan bewaard worden |
 | 27 nov | | Factuur die **al getekend** is door de voorzitter: boekhouder legt dat vast, paraafstap vervalt |
+| 21 dec | | Declaratie van de **voorzitter zelf**: een vervanger zet de paraaf |
 
 De volledige lijst: `git log` of https://github.com/jip67/declaratietool/pulls?q=is%3Apr.
 

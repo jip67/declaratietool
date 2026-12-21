@@ -382,7 +382,7 @@
   "approve_link.problem.expired": "This link has expired. Log in to view the claim, or use the link from the latest reminder.",
   "approve_link.problem.disabled": "Approving by link is not (or no longer) enabled for your account. Log in to view the claim.",
   "approve_link.setting": "May approve via a link in the email (without logging in)",
-  "approve_link.setting_help": "Only for the chair. The email about a new claim and the daily reminder then contain a link to approve directly. The link works once, only for that claim, and expires after a few days. Anyone who can read the email can therefore approve; the treasurer and secretary still check afterwards.",
+  "approve_link.setting_help": "For the chair, and for whoever initials claims the chair submitted. The email about a new claim and the daily reminder then contain a link to approve directly. The link works once, only for that claim, and expires after a few days. Anyone who can read the email can therefore approve; the treasurer and secretary still check afterwards.",
   "event.approved_link": "via link in email",
   "claim.edit_resend": "If you change the email address: send the submitter the link and current status at the new address",
   "attachment.replace": "Replace attachment",
@@ -462,5 +462,13 @@
   "event.signed_on_paper": "Recorded: already signed by the chair",
   "event.signed_on_paper_cancelled": "'Already signed' record withdrawn",
   "event.approved_paper": "already signed, outside the tool",
-  "error.chair_required": "Choose the chair who signed the receipt."
+  "error.chair_required": "Choose the chair who signed the receipt.",
+  "substitute.setting": "May initial a claim the chair submitted themselves",
+  "substitute.setting_help": "When the chair submits a claim themselves, someone with this setting initials it instead of the chair. If several people have it, the tool picks one at random. If nobody has it, the chair approves it as usual. To let this person approve via a link in the email, also turn on the setting above.",
+  "substitute.pending": "{name} initials this claim instead of the chair, because the chair ({chair}) submitted it themselves.",
+  "substitute.done": "Initialled by {name} instead of the chair, because the chair ({chair}) submitted it themselves.",
+  "substitute.task_note": "{chair} is the chair and submitted this claim themselves. That is why you initial it, instead of the chair.",
+  "mail.substitute_task": "\n\nNote: {chair} is the chair and submitted this claim themselves. That is why we ask you to initial it, instead of the chair.",
+  "stamp.substitute": "{name} (on behalf of the chair)",
+  "event.substitute_signer": "Initials by substitute (the chair submitted it)"
 }

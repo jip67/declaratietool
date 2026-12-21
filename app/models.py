@@ -79,6 +79,8 @@ class User(Base):
     approve_by_link: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
     # Bewaarde getekende paraaf (PNG) van de voorzitter, als die ervoor kiest hem te onthouden.
     signature: Mapped[bytes | None] = mapped_column(LargeBinary, nullable=True, deferred=True)
+    # Mag de paraaf zetten als de voorzitter zelf een declaratie indient (zie workflow.assign_substitute).
+    signs_for_chair: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
 
     # Niet opgeslagen: de beheerder die op dit moment met deze gebruiker meekijkt (alleen-lezen).
     viewed_by = None
@@ -163,6 +165,8 @@ class Claim(Base):
     test_user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True, index=True)
     # De voorzitter die de bon al op papier (of in het bestand) tekende; dan slaat de tool de paraafstap over.
     signed_on_paper_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    # Diende de voorzitter de declaratie zelf in, dan zet deze vervanger de paraaf in plaats van de voorzitter.
+    substitute_signer_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
 
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     status_changed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
@@ -185,6 +189,7 @@ class Claim(Base):
     )
     approved_by: Mapped[User | None] = relationship(foreign_keys=[approved_by_id])
     signed_on_paper_by: Mapped[User | None] = relationship(foreign_keys=[signed_on_paper_by_id])
+    substitute_signer: Mapped[User | None] = relationship(foreign_keys=[substitute_signer_id])
 
     @property
     def status_enum(self) -> Status:
@@ -200,6 +205,9 @@ class Claim(Base):
         Bij een testdeclaratie is dat alleen de beheerder die hem aanmaakte, voor elke rol."""
         if self.is_test:
             return user.id == self.test_user_id
+        if role == Role.CHAIR and self.substitute_signer_id is not None:
+            # De voorzitter diende hem zelf in: alleen de vervanger zet de paraaf.
+            return user.id == self.substitute_signer_id
         return user.has_role(role)
 
     def visible_to(self, user: User) -> bool:

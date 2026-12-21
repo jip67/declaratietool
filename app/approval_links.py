@@ -33,7 +33,12 @@ def enabled_for(user: User, claim: Claim | None = None) -> bool:
     """Bij een testdeclaratie krijgt de beheerder die hem maakte altijd een link, zodat hij die ook kan testen."""
     if claim is not None and claim.is_test:
         return user.active and user.id == claim.test_user_id
-    return user.approve_by_link and user.active and user.has_role(Role.CHAIR)
+    if not (user.approve_by_link and user.active):
+        return False
+    if claim is not None and claim.substitute_signer_id is not None:
+        # De voorzitter diende hem zelf in: alleen de vervanger krijgt (en gebruikt) een link.
+        return user.id == claim.substitute_signer_id
+    return user.has_role(Role.CHAIR)
 
 
 def create(db: Session, claim: Claim, user: User) -> tuple[str, datetime]:

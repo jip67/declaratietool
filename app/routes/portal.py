@@ -571,7 +571,7 @@ def _render_edit(request: Request, db: Session, user: User, target: User, error:
 def has_history(db: Session, target: User) -> bool:
     """Komt deze gebruiker voor in een declaratie of het logboek? Dan niet echt verwijderen."""
     fields = (Claim.created_by_id, Claim.approved_by_id, Claim.prepared_by_id, Claim.paid_by_id, Claim.rejected_by_id,
-              Claim.signed_on_paper_by_id)
+              Claim.signed_on_paper_by_id, Claim.substitute_signer_id)
     if db.scalar(select(Claim.id).where(or_(*(f == target.id for f in fields))).limit(1)):
         return True
     if db.scalar(select(Comment.id).where(Comment.user_id == target.id).limit(1)):
@@ -595,6 +595,7 @@ def update_user(
     active: bool = Form(False),
     simple_view: bool = Form(False),
     approve_by_link: bool = Form(False),
+    signs_for_chair: bool = Form(False),
     password: str = Form(""),
     user: User = Depends(require_admin),
     db: Session = Depends(get_db),
@@ -621,6 +622,7 @@ def update_user(
     target.active = active
     target.simple_view = simple_view
     target.approve_by_link = approve_by_link
+    target.signs_for_chair = signs_for_chair
     if name.strip():
         target.name = name.strip()
     if language in available_languages():
@@ -633,6 +635,9 @@ def update_user(
         target.email = email
     if password:
         target.password_hash = hash_password(password)
+    db.flush()
+    # Mag deze gebruiker niet meer vervangen, dan zet iemand anders de paraaf bij openstaande declaraties.
+    workflow.reassign_substitute_claims(db, target)
     db.commit()
     return RedirectResponse("/portal/users", status_code=303)
 
@@ -646,6 +651,9 @@ def delete_user(user_id: int, request: Request, user: User = Depends(require_adm
     tests = db.scalars(select(Claim).where(Claim.test_user_id == target.id)).all()
     if tests:
         _delete_claims(db, list(tests))
+    target.signs_for_chair = False
+    db.flush()
+    workflow.reassign_substitute_claims(db, target)
     if has_history(db, target):
         # Bewaar het logboek: maak het account onbruikbaar en anoniem in plaats van het te wissen.
         target.name = f"Verwijderde gebruiker {target.id}"
@@ -654,6 +662,7 @@ def delete_user(user_id: int, request: Request, user: User = Depends(require_adm
         target.roles = ""
         target.active = False
         target.approve_by_link = False
+        target.signs_for_chair = False
         target.signature = None
     else:
         db.delete(target)
