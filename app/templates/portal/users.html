@@ -11,7 +11,7 @@
     {% for u in users %}
       <tr>
         <td data-label="{{ t('field.name') }}">{{ u.name }}</td>
-        <td data-label="{{ t('field.email') }}">{{ u.email }}</td>
+        <td data-label="{{ t('field.email') }}">{{ u.email }}{% for e in u.extra_addresses %}<br><span class="muted">{{ e }}</span>{% endfor %}</td>
         <td data-label="{{ t('field.roles') }}">{% for r in u.role_list %}{{ t('role.' ~ r.value) }}{% if not loop.last %}, {% endif %}{% endfor %}</td>
         <td data-label="{{ t('field.active') }}">{{ t('users.yes') if u.active else t('users.no') }}</td>
         <td data-label="{{ t('2fa.short') }}">{{ t('2fa.method_' ~ u.twofa_method) if u.has_2fa else t('users.no') }}</td>

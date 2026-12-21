@@ -69,7 +69,7 @@ def test_admin(db: Session, msg: Message, address: str) -> User | None:
     subject = " ".join(str(msg.get("Subject") or "").split()).lower()
     if subject not in TEST_SUBJECTS:
         return None
-    user = db.scalar(select(User).where(User.email == address))
+    user = workflow.user_by_email(db, address)
     return user if user is not None and workflow.can_test(user) else None
 
 

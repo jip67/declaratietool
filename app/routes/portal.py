@@ -536,7 +536,7 @@ def create_user(
         error = "error.email"
     elif len(password) < 10:
         error = "error.password_short"
-    elif db.scalar(select(User).where(User.email == email)):
+    elif workflow.user_by_email(db, email) is not None:
         error = "error.user_exists"
     if error:
         users = list_users(db)
@@ -596,6 +596,7 @@ def update_user(
     simple_view: bool = Form(False),
     approve_by_link: bool = Form(False),
     signs_for_chair: bool = Form(False),
+    extra_emails: str | None = Form(None),
     password: str = Form(""),
     user: User = Depends(require_admin),
     db: Session = Depends(get_db),
@@ -605,10 +606,13 @@ def update_user(
     error = None
     if email and "@" not in email:
         error = "error.email"
-    elif email and email != target.email and db.scalar(select(User).where(User.email == email)):
+    elif email and email != target.email and (workflow.user_by_email(db, email) or target).id != target.id:
         error = "error.user_exists"
     elif password and len(password) < 10:
         error = "error.password_short"
+    extra = workflow.parse_addresses(extra_emails) if extra_emails is not None else None
+    if not error and extra is not None:
+        error = workflow.check_extra_emails(db, target, extra)
     if error:
         return _render_edit(request, db, user, target, error=error, status_code=422)
 
@@ -633,6 +637,8 @@ def update_user(
         if submitter and not db.scalar(select(Submitter).where(Submitter.email == email)):
             submitter.email = email
         target.email = email
+    if extra is not None:
+        workflow.set_extra_emails(db, target, extra)
     if password:
         target.password_hash = hash_password(password)
     db.flush()
@@ -658,6 +664,7 @@ def delete_user(user_id: int, request: Request, user: User = Depends(require_adm
         # Bewaar het logboek: maak het account onbruikbaar en anoniem in plaats van het te wissen.
         target.name = f"Verwijderde gebruiker {target.id}"
         target.email = f"verwijderd-{target.id}{DELETED_DOMAIN}"
+        target.extra_emails.clear()
         target.password_hash = hash_password(secrets.token_urlsafe(32))
         target.roles = ""
         target.active = False

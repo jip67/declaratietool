@@ -20,7 +20,7 @@ from sqlalchemy.orm import Session
 from . import approval_links, mailer, notifications, storage
 from .config import get_settings
 from .i18n import translate
-from .models import ROLE_FOR_STATUS, Attachment, Claim, Event, Role, Status, Submitter, User, utcnow
+from .models import ROLE_FOR_STATUS, Attachment, Claim, Event, Role, Status, Submitter, User, UserEmail, utcnow
 from .security import format_iban, normalize_iban
 from .stamping import SignatureError, normalize_signature, preview_path, stamp_file, stamp_lines
 
@@ -86,10 +86,9 @@ def submitting_chair(db: Session, claim: Claim) -> User | None:
     """De voorzitter die deze declaratie zelf indiende (zelfde e-mailadres als de indiener), of None."""
     if claim.is_test:
         return None
-    email = claim.submitter.email.lower()
-    for user in users_with_role(db, Role.CHAIR):
-        if user.email.lower() == email:
-            return user
+    user = user_by_email(db, claim.submitter.email)
+    if user is not None and user.has_role(Role.CHAIR) and user.active:
+        return user
     return None
 
 
@@ -152,8 +151,90 @@ def signer_name(claim: Claim, name: str) -> str:
     return translate("stamp.substitute", get_settings().default_language, name=name)
 
 
-def get_or_create_submitter(db: Session, email: str, name: str = "", language: str | None = None) -> Submitter:
+# ---------------------------------------------------------------- e-mailadressen van gebruikers
+
+
+def user_by_email(db: Session, email: str) -> User | None:
+    """De gebruiker met dit hoofdadres of extra adres, of None."""
     email = email.strip().lower()
+    if not email:
+        return None
+    user = db.scalar(select(User).where(func.lower(User.email) == email))
+    if user is None:
+        user = db.scalar(select(User).join(UserEmail).where(UserEmail.email == email))
+    return user
+
+
+def primary_email(db: Session, email: str) -> str:
+    """Het hoofdadres als dit een extra adres van een gebruiker is, anders het adres zelf."""
+    email = email.strip().lower()
+    user = db.scalar(select(User).join(UserEmail).where(UserEmail.email == email))
+    return user.email.lower() if user is not None else email
+
+
+def parse_addresses(text: str) -> list[str]:
+    """Adressen uit een tekstvak: één per regel, of gescheiden door komma's, puntkomma's of spaties."""
+    seen: list[str] = []
+    for part in text.replace(",", " ").replace(";", " ").split():
+        address = part.strip().lower()
+        if address and address not in seen:
+            seen.append(address)
+    return seen
+
+
+def check_extra_emails(db: Session, user: User, addresses: list[str]) -> str | None:
+    """Foutsleutel als een extra adres ongeldig is of al bij een andere gebruiker hoort, anders None."""
+    for address in addresses:
+        if "@" not in address or len(address) > 255:
+            return "error.email"
+        other = user_by_email(db, address)
+        if other is not None and other.id != user.id:
+            return "error.email_taken"
+    return None
+
+
+def set_extra_emails(db: Session, user: User, addresses: list[str]) -> None:
+    """Zet de extra adressen van een gebruiker (eerst controleren met check_extra_emails).
+
+    Declaraties die eerder vanaf een nieuw toegevoegd adres binnenkwamen, verhuizen naar het hoofdadres,
+    zodat de gebruiker ze in zijn overzicht ziet."""
+    addresses = [a for a in addresses if a != user.email.lower()]
+    current = {e.email: e for e in user.extra_emails}
+    for address, row in current.items():
+        if address not in addresses:
+            user.extra_emails.remove(row)
+    added = [a for a in addresses if a not in current]
+    for address in added:
+        user.extra_emails.append(UserEmail(email=address))
+    db.flush()
+    for address in added:
+        merge_submitter(db, address, user.email.lower())
+
+
+def merge_submitter(db: Session, old_email: str, new_email: str) -> None:
+    """Hang de declaraties van indiener old_email onder indiener new_email (dezelfde persoon)."""
+    old = db.scalar(select(Submitter).where(Submitter.email == old_email))
+    if old is None:
+        return
+    new = db.scalar(select(Submitter).where(Submitter.email == new_email))
+    if new is None:
+        old.email = new_email
+        db.flush()
+        return
+    for claim in list(old.claims):
+        claim.submitter = new
+    if not new.name:
+        new.name = old.name
+    if not new.iban and not new.account_holder:
+        new.iban, new.account_holder = old.iban, old.account_holder
+    db.flush()
+    db.delete(old)
+    db.flush()
+
+
+def get_or_create_submitter(db: Session, email: str, name: str = "", language: str | None = None) -> Submitter:
+    # Een extra adres van een gebruiker telt als zijn hoofdadres.
+    email = primary_email(db, email)
     submitter = db.scalar(select(Submitter).where(Submitter.email == email))
     if submitter is None:
         submitter = Submitter(
@@ -724,7 +805,7 @@ def change_submitter(db: Session, claim: Claim, email: str) -> bool:
     Geeft True terug als het om dezelfde persoon gaat (typefout)."""
     old = claim.submitter
     others = db.scalar(select(func.count(Claim.id)).where(Claim.submitter_id == old.id, Claim.id != claim.id)) or 0
-    is_user = db.scalar(select(User.id).where(func.lower(User.email) == old.email.lower()).limit(1)) is not None
+    is_user = user_by_email(db, old.email) is not None
     same_person = not (others or is_user)
     new = get_or_create_submitter(db, email, old.name if same_person else "", language=old.language)
     if new is old:

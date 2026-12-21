@@ -5,6 +5,7 @@
   <h1>{{ t('account.title') }}</h1>
   {% if message %}<p class="success">{{ t(message) }}</p>{% endif %}
   {% if error %}<p class="error">{{ t(error) }}</p>{% endif %}
+  {% if user.extra_addresses %}<p class="muted">{{ t('account.extra_emails', addresses=user.extra_addresses|join(', '), email=user.email) }}</p>{% endif %}
   <form method="post" action="/account">
     <label>{{ t('field.name') }}<input name="name" value="{{ user.name }}" required></label>
     <label>{{ t('field.language') }}

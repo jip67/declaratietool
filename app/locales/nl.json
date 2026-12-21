@@ -470,5 +470,9 @@
   "substitute.task_note": "{chair} is voorzitter en diende deze declaratie zelf in. Daarom zet jij de paraaf, in plaats van de voorzitter.",
   "mail.substitute_task": "\n\nLet op: {chair} is voorzitter en diende deze declaratie zelf in. Daarom vragen we jou om de paraaf te zetten, in plaats van de voorzitter.",
   "stamp.substitute": "{name} (namens de voorzitter)",
-  "event.substitute_signer": "Paraaf door vervanger (de voorzitter diende zelf in)"
+  "event.substitute_signer": "Paraaf door vervanger (de voorzitter diende zelf in)",
+  "error.email_taken": "Dit e-mailadres hoort al bij een andere gebruiker.",
+  "users.extra_emails": "Extra e-mailadressen",
+  "users.extra_emails_help": "Eén adres per regel. Met deze adressen kan iemand ook inloggen en bonnen insturen; de declaratie komt dan op naam van het hoofdadres hierboven, en mail van de tool gaat altijd naar dat hoofdadres. Eerdere declaraties vanaf een toegevoegd adres verhuizen mee.",
+  "account.extra_emails": "Je kunt ook inloggen en bonnen insturen vanaf: {addresses}. Mail van de tool gaat naar {email}. Een beheerder kan deze adressen wijzigen."
 }
