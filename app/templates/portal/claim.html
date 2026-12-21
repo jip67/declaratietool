@@ -14,6 +14,7 @@
   <div class="task">
     {% set role = ROLE_FOR_STATUS[Status(claim.status)] %}
     <p><strong>{{ t('task.yours') }}:</strong> {{ t('task.' ~ role.value) }}</p>
+    {% if claim.status == 'submitted' and claim.substitute_signer_id == user.id %}<p class="substitute-note">{{ t('substitute.task_note', chair=claim.submitter.name or claim.submitter.email) }}</p>{% endif %}
     {% if claim.status == 'submitted' %}
     <form method="post" action="/portal/claims/{{ claim.id }}/action" class="approve">
       <input type="hidden" name="action" value="approve">
@@ -75,6 +76,7 @@
     <dt>{{ t('field.iban') }}</dt><dd>{{ claim.iban|iban or '-' }}</dd>
     <dt>{{ t('field.account_holder') }}</dt><dd>{{ claim.account_holder or '-' }}</dd>
     <dt>{{ t('field.source') }}</dt><dd>{{ t('source.' ~ claim.source) }}</dd>
+    {% if claim.substitute_signer and not claim.signed_on_paper_by %}<dt>{{ t('signed.field') }}</dt><dd>{{ substitute_note(claim, lang) }}</dd>{% endif %}
     {% if claim.signed_on_paper_by %}<dt>{{ t('signed.field') }}</dt><dd>{{ t('signed.value', name=claim.signed_on_paper_by.name) }}</dd>{% endif %}
   </dl>
 
@@ -155,7 +157,7 @@
   <h2>{{ t('portal.history') }}</h2>
   <ul class="history">
   {% for ev in claim.events %}
-    <li><span class="muted">{{ ev.at|localtime }}</span> {{ t('event.' ~ ev.action) }}{% if ev.user %} · {{ ev.user.name }}{% endif %}{% if ev.note and ev.action == 'rejected' %}: {{ ev.note }}{% elif ev.note == 'link' and ev.action == 'approved' %} ({{ t('event.approved_link') }}){% elif ev.note == 'paper' and ev.action == 'approved' %} ({{ t('event.approved_paper') }}){% elif ev.note and ev.action == 'signed_on_paper' %}: {{ ev.note }}{% elif ev.note and ev.action == 'undone' %}: {{ t('event.' ~ ev.note) }}{% elif ev.note and ev.action == 'edited' %}: {% for f in ev.note.split(',') %}{{ t('edited.' ~ f) }}{% if not loop.last %}, {% endif %}{% endfor %}{% elif ev.note and ev.action == 'attachment_replaced' %}: {{ ev.note }}{% elif ev.note and ev.action == 'paid' %} ({{ t('event.payment_date', date=ev.note|longdate(lang)) }}){% endif %}</li>
+    <li><span class="muted">{{ ev.at|localtime }}</span> {{ t('event.' ~ ev.action) }}{% if ev.user %} · {{ ev.user.name }}{% endif %}{% if ev.note and ev.action == 'rejected' %}: {{ ev.note }}{% elif ev.note == 'link' and ev.action == 'approved' %} ({{ t('event.approved_link') }}){% elif ev.note == 'paper' and ev.action == 'approved' %} ({{ t('event.approved_paper') }}){% elif ev.note and ev.action in ('signed_on_paper', 'substitute_signer') %}: {{ ev.note }}{% elif ev.note and ev.action == 'undone' %}: {{ t('event.' ~ ev.note) }}{% elif ev.note and ev.action == 'edited' %}: {% for f in ev.note.split(',') %}{{ t('edited.' ~ f) }}{% if not loop.last %}, {% endif %}{% endfor %}{% elif ev.note and ev.action == 'attachment_replaced' %}: {{ ev.note }}{% elif ev.note and ev.action == 'paid' %} ({{ t('event.payment_date', date=ev.note|longdate(lang)) }}){% endif %}</li>
   {% endfor %}
   </ul>
 </section>

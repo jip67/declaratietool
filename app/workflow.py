@@ -9,6 +9,7 @@ Bij elke stap krijgt de indiener een update en krijgt wie daarna aan zet is een 
 
 import base64
 import logging
+import random
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -72,7 +73,83 @@ def role_holders(db: Session, claim: Claim, role: Role) -> list[User]:
     if claim.is_test:
         owner = db.get(User, claim.test_user_id)
         return [owner] if owner is not None and owner.active else []
+    if role == Role.CHAIR and claim.substitute_signer_id is not None:
+        substitute = db.get(User, claim.substitute_signer_id)
+        return [substitute] if substitute is not None and substitute.active else []
     return users_with_role(db, role)
+
+
+# ---------------------------------------------------------------- vervangende paraaf
+
+
+def submitting_chair(db: Session, claim: Claim) -> User | None:
+    """De voorzitter die deze declaratie zelf indiende (zelfde e-mailadres als de indiener), of None."""
+    if claim.is_test:
+        return None
+    email = claim.submitter.email.lower()
+    for user in users_with_role(db, Role.CHAIR):
+        if user.email.lower() == email:
+            return user
+    return None
+
+
+def substitute_candidates(db: Session, exclude: set[int]) -> list[User]:
+    """Wie de paraaf mag zetten als de voorzitter zelf indient (instelling bij de gebruiker)."""
+    users = db.scalars(select(User).where(User.active.is_(True), User.signs_for_chair.is_(True)).order_by(User.id))
+    return [u for u in users if u.is_staff and u.id not in exclude]
+
+
+def assign_substitute(db: Session, claim: Claim, actor: User | None = None, exclude: set[int] | None = None) -> bool:
+    """Kies wie de paraaf zet als de voorzitter deze declaratie zelf indiende.
+
+    Uit de gebruikers met de instelling 'mag paraaf zetten bij een declaratie van de voorzitter' kiezen we er
+    willekeurig één (nooit de indiener zelf). Is er niemand ingesteld, dan blijft het bij de voorzitter(s).
+    Een eerder gekozen vervanger die nog geldig is blijft. Geeft True terug als de vervanger veranderde."""
+    old = claim.substitute_signer_id
+    chair = submitting_chair(db, claim)
+    if chair is None:
+        claim.substitute_signer_id = None
+        return old is not None
+    excluded = {chair.id} | (exclude or set())
+    candidates = substitute_candidates(db, excluded)
+    if old is not None and old in {c.id for c in candidates}:
+        return False
+    if not candidates:
+        log.warning("Declaratie %s: de voorzitter diende hem zelf in, maar niemand mag de paraaf vervangen", claim.reference)
+        claim.substitute_signer_id = None
+        return old is not None
+    chosen = random.choice(candidates)
+    claim.substitute_signer_id = chosen.id
+    log_event(db, claim, "substitute_signer", actor, note=chosen.name)
+    return True
+
+
+def reassign_substitute_claims(db: Session, user: User) -> None:
+    """Na het aanpassen of verwijderen van een gebruiker: kan die geen vervanger meer zijn, kies dan een ander."""
+    if user.active and user.signs_for_chair and user.is_staff:
+        return
+    claims = db.scalars(select(Claim).where(Claim.substitute_signer_id == user.id,
+                                            Claim.status == Status.SUBMITTED.value)).all()
+    for claim in claims:
+        if assign_substitute(db, claim, exclude={user.id}):
+            db.flush()
+            notify_role(db, claim)
+
+
+def substitute_note(claim: Claim, lang: str) -> str:
+    """Uitleg dat iemand anders dan de voorzitter de paraaf zet of zette; leeg als dat niet zo is."""
+    if claim.substitute_signer is None:
+        return ""
+    key = "substitute.done" if claim.approved_at is not None else "substitute.pending"
+    return translate(key, lang, name=claim.substitute_signer.name,
+                     chair=claim.submitter.name or claim.submitter.email)
+
+
+def signer_name(claim: Claim, name: str) -> str:
+    """Naam onder de paraaf; bij een vervanger met 'namens de voorzitter' erbij."""
+    if claim.substitute_signer_id is None or not name:
+        return name
+    return translate("stamp.substitute", get_settings().default_language, name=name)
 
 
 def get_or_create_submitter(db: Session, email: str, name: str = "", language: str | None = None) -> Submitter:
@@ -89,18 +166,20 @@ def get_or_create_submitter(db: Session, email: str, name: str = "", language: s
     return submitter
 
 
-def claim_summary(claim: Claim, lang: str) -> str:
+def claim_summary(claim: Claim, lang: str, signer_line: bool = True) -> str:
     t = lambda key, **kw: translate(key, lang, **kw)  # noqa: E731
-    return "\n".join(
-        [
-            f"{t('field.reference')}: {claim.reference}",
-            f"{t('field.submitter')}: {claim.submitter.name or claim.submitter.email} <{claim.submitter.email}>",
-            f"{t('field.amount')}: {claim.amount_display}",
-            f"{t('field.description')}: {claim.description}",
-            f"{t('field.iban')}: {format_iban(claim.iban)}",
-            f"{t('field.account_holder')}: {claim.account_holder}",
-        ]
-    )
+    lines = [
+        f"{t('field.reference')}: {claim.reference}",
+        f"{t('field.submitter')}: {claim.submitter.name or claim.submitter.email} <{claim.submitter.email}>",
+        f"{t('field.amount')}: {claim.amount_display}",
+        f"{t('field.description')}: {claim.description}",
+        f"{t('field.iban')}: {format_iban(claim.iban)}",
+        f"{t('field.account_holder')}: {claim.account_holder}",
+    ]
+    note = substitute_note(claim, lang) if signer_line else ""
+    if note:
+        lines.append(f"{t('signed.field')}: {note}")
+    return "\n".join(lines)
 
 
 # ---------------------------------------------------------------- berichten
@@ -188,12 +267,18 @@ def notify_role(db: Session, claim: Claim) -> None:
         return
     for user in role_holders(db, claim, role):
         lang = user.language
+        if role == Role.CHAIR and claim.substitute_signer_id == user.id:
+            # De vervanger krijgt de uitleg als eigen alinea in plaats van de regel in het overzicht.
+            summary = claim_summary(claim, lang, signer_line=False) + translate(
+                "mail.substitute_task", lang, chair=claim.submitter.name or claim.submitter.email)
+        else:
+            summary = claim_summary(claim, lang)
         body = translate(
             "mail.task.body",
             lang,
             name=user.name,
             action=translate(f"task.{role.value}", lang),
-            summary=claim_summary(claim, lang),
+            summary=summary,
             link=portal_link(claim),
         )
         mailer.send(
@@ -306,6 +391,9 @@ def complete_details(
             # De voorzitter tekende de bon al: meteen door naar de boekhouder.
             _approve_on_paper(db, claim, user, inform=inform)
             return
+        # Diende de voorzitter hem zelf in, dan zet iemand anders de paraaf.
+        assign_substitute(db, claim, user)
+        db.flush()
         notify_submitter_status(claim)
         notify_role(db, claim)
         if inform:
@@ -368,7 +456,7 @@ def approve(db: Session, claim: Claim, user: User, via_link: bool = False,
     if signature:
         user.signature = signature if remember_signature else None
     for att in claim.attachments:
-        stamp_attachment(claim, att, user.name, now, signature)
+        stamp_attachment(claim, att, signer_name(claim, user.name), now, signature)
     set_status(claim, Status.APPROVED)
     claim.approved_at = now
     claim.approved_by_id = user.id
@@ -618,7 +706,8 @@ def replace_attachment(db: Session, claim: Claim, att: Attachment, filename: str
     if claim.approved_at is not None and not claim.signed_on_paper_by_id:
         # (Was de bon al getekend door de voorzitter, dan moet het nieuwe bestand die handtekening zelf hebben.)
         approver = db.get(User, claim.approved_by_id) if claim.approved_by_id else None
-        stamp_attachment(claim, att, approver.name if approver else "", claim.approved_at, claim.approval_signature)
+        stamp_attachment(claim, att, signer_name(claim, approver.name) if approver else "", claim.approved_at,
+                         claim.approval_signature)
     log_event(db, claim, "attachment_replaced", user, note=f"{old_name} → {att.original_filename}")
     return stale
 
@@ -653,6 +742,10 @@ def change_submitter(db: Session, claim: Claim, email: str) -> bool:
     db.flush()
     if same_person:
         db.delete(old)
+    if claim.status_enum == Status.SUBMITTED and assign_substitute(db, claim):
+        # Is (of was) de indiener de voorzitter, dan verandert wie de paraaf zet.
+        db.flush()
+        notify_role(db, claim)
     return same_person
 
 

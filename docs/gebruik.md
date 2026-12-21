@@ -89,6 +89,23 @@ handtekening staat er al op. In de geschiedenis staat wie het vastlegde en "Goed
 (al getekend, buiten de tool)" op naam van de voorzitter. Met **Laatste stap ongedaan maken** gaat de
 declaratie terug naar de voorzitter, die hem dan gewoon in de tool goedkeurt.
 
+## Declaratie van de voorzitter zelf
+
+Dient de voorzitter zelf een declaratie in (vanaf het eigen e-mailadres, of een medewerker maakt hem
+aan met dat adres als indiener), dan zet niet de voorzitter maar iemand anders de paraaf.
+
+- De beheerder zet bij **Gebruikers** → gebruiker bewerken het vinkje
+  **Mag de paraaf zetten als de voorzitter zelf een declaratie indient** aan, bij een of meer bestuursleden.
+- Staat het bij meer mensen aan, dan kiest de tool er willekeurig één. Die krijgt de taak, de
+  herinneringen en (als dat bij die persoon aanstaat) de link om via de mail goed te keuren.
+  De voorzitter kan zijn eigen declaratie niet goedkeuren.
+- In de taakmail staat dat deze persoon de paraaf zet in plaats van de voorzitter, en waarom. De mails
+  voor de boekhouder en de secretaris, de pagina van de declaratie en de geschiedenis vermelden het ook.
+  Onder de paraaf op de bon staat "(namens de voorzitter)".
+- Zet de beheerder het vinkje uit, of wordt de gebruiker inactief, dan kiest de tool voor openstaande
+  declaraties een ander en stuurt die de taak.
+- Staat het vinkje bij niemand aan, dan keurt de voorzitter zijn eigen declaratie goed zoals altijd.
+
 ## Interne opmerkingen
 
 Onderaan elke declaratie staat het blok **Interne opmerkingen**, met het label *intern, niet zichtbaar voor indiener*. Voorzitter, boekhouder, secretaris en beheerder kunnen daar extra informatie kwijt, bijvoorbeeld "bon nagevraagd bij de penningmeester". Elke opmerking krijgt naam en tijdstip. De indiener ziet ze nooit: niet op de pagina van de persoonlijke link, niet in mails en ook niet als hij inlogt met de rol Gebruiker.

@@ -251,7 +251,7 @@ def account_update(
 @router.post("/account/signature")
 def account_signature(request: Request, signature: str = Form(""), user: User = Depends(current_user), db: Session = Depends(get_db)):
     """De voorzitter tekent alvast een paraaf, die bij het goedkeuren klaarstaat."""
-    if not user.has_role(Role.CHAIR):
+    if not (user.has_role(Role.CHAIR) or user.signs_for_chair):
         raise HTTPException(status_code=403)
     try:
         user.signature = workflow.parse_signature(signature)
