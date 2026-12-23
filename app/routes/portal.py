@@ -3,12 +3,12 @@
 import secrets
 import shutil
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
+from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import RedirectResponse
 from sqlalchemy import func, or_, select, update
 from sqlalchemy.orm import Session
 
-from .. import activity, mailconfig, notifications, stamping, storage, updates, workflow
+from .. import activity, mailconfig, mailer, notifications, password_links, stamping, storage, updates, workflow
 from ..config import get_settings
 from ..db import get_db
 from ..i18n import available_languages
@@ -513,18 +513,21 @@ def list_users(db: Session) -> list[User]:
 def users_page(request: Request, user: User = Depends(require_staff), db: Session = Depends(get_db)):
     users = list_users(db)
     error = request.query_params.get("error")
+    sent = next((u for u in users if str(u.id) == request.query_params.get("sent")), None)
     return render(
         request, "portal/users.html", user.language,
-        user=user, users=users, error=f"error.{error}" if error else None,
+        user=user, users=users, error=f"error.{error}" if error else None, sent=sent,
     )
 
 
 @router.post("/users")
 def create_user(
     request: Request,
+    background: BackgroundTasks,
     email: str = Form(...),
     name: str = Form(...),
-    password: str = Form(...),
+    password: str = Form(""),
+    send_welcome: bool = Form(False),
     language: str = Form("nl"),
     roles: list[str] = Form(default=[]),
     user: User = Depends(require_admin),
@@ -534,24 +537,39 @@ def create_user(
     error = None
     if "@" not in email:
         error = "error.email"
-    elif len(password) < 10:
+    elif password and len(password) < 10:
         error = "error.password_short"
+    elif not password and not send_welcome:
+        error = "error.password_or_welcome"
     elif workflow.user_by_email(db, email) is not None:
         error = "error.user_exists"
     if error:
         users = list_users(db)
         return render(request, "portal/users.html", user.language, status_code=422, user=user, users=users, error=error)
-    db.add(
-        User(
-            email=email,
-            name=name.strip(),
-            password_hash=hash_password(password),
-            roles=",".join(r for r in roles if r in {x.value for x in Role}),
-            language=language if language in available_languages() else "nl",
-        )
+    new_user = User(
+        email=email,
+        name=name.strip(),
+        # Zonder wachtwoord een willekeurig wachtwoord dat niemand kent; de gebruiker kiest zelf een via de welkomstmail.
+        password_hash=hash_password(password or secrets.token_urlsafe(32)),
+        roles=",".join(r for r in roles if r in {x.value for x in Role}),
+        language=language if language in available_languages() else "nl",
     )
+    db.add(new_user)
     db.commit()
+    if send_welcome:
+        background.add_task(mailer.send, password_links.welcome_mail(new_user, invited_by=user))
+        return RedirectResponse(f"/portal/users?sent={new_user.id}", status_code=303)
     return RedirectResponse("/portal/users", status_code=303)
+
+
+@router.post("/users/{user_id}/send-welcome")
+def send_welcome_mail(user_id: int, background: BackgroundTasks, user: User = Depends(require_admin), db: Session = Depends(get_db)):
+    """Opnieuw een welkomstmail met een link om zelf een (nieuw) wachtwoord te kiezen."""
+    target = _target(db, user_id)
+    if not target.active or target.email.endswith(DELETED_DOMAIN):
+        raise HTTPException(status_code=400)
+    background.add_task(mailer.send, password_links.welcome_mail(target, invited_by=user))
+    return RedirectResponse(f"/portal/users?sent={target.id}", status_code=303)
 
 
 def _target(db: Session, user_id: int) -> User:

@@ -4,11 +4,13 @@
 <section class="card narrow">
   <h1>{{ t('login.title') }}</h1>
   {% if error %}<p class="error">{{ t(error) }}</p>{% endif %}
+  {% if message %}<p class="success">{{ t(message) }}</p>{% endif %}
   <form method="post" action="/login">
     <input type="hidden" name="next" value="{{ next }}">
     <label>{{ t('field.email') }}<input type="email" name="email" required autofocus></label>
     <label>{{ t('field.password') }}<input type="password" name="password" required></label>
     <button class="primary">{{ t('login.submit') }}</button>
   </form>
+  <p><a href="/login/forgot">{{ t('forgot.link') }}</a></p>
 </section>
 {% endblock %}

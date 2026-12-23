@@ -30,6 +30,12 @@
     <button class="primary">{{ t('action.save') }}</button>
   </form>
 
+  {% if target.active %}
+  <h2>{{ t('welcome.resend_title') }}</h2>
+  <p class="muted">{{ t('welcome.resend_help', email=target.email) }}</p>
+  <form method="post" action="/portal/users/{{ target.id }}/send-welcome"><button>{{ t('welcome.resend') }}</button></form>
+  {% endif %}
+
   {% if not is_self and target.active %}
   <h2>{{ t('view_as.start') }}</h2>
   <p class="muted">{{ t('view_as.help') }}</p>

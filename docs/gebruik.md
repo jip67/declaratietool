@@ -130,6 +130,17 @@ Voor wie niet veel met computers doet is er een **eenvoudige weergave**, voor vo
 
 Iedereen zet dit zelf aan of uit onder zijn naam (**Eenvoudige weergave**). De beheerder kan het ook per persoon aanzetten onder **Instellingen → Gebruikers → Bewerken**.
 
+## Nieuwe gebruikers en wachtwoord vergeten
+
+Bij **Instellingen → Gebruikers → Gebruiker toevoegen** staat het vinkje **Welkomstmail sturen** standaard aan. De nieuwe gebruiker krijgt dan een mail met een link om zelf een wachtwoord te kiezen. Het wachtwoordveld mag je dan leeg laten. Vul je wel een wachtwoord in, dan werkt dat ook, en kan de gebruiker via de link alsnog een eigen wachtwoord kiezen.
+
+- De link in de welkomstmail is 7 dagen geldig en werkt één keer.
+- Heeft iemand de mail niet gekregen, of is de link verlopen? Kies bij de gebruiker **Bewerken → Welkomstmail opnieuw sturen**.
+- Op het inlogscherm staat **Wachtwoord vergeten?**. Wie daar zijn e-mailadres invult, krijgt een link om een nieuw wachtwoord te kiezen. Die link is 2 uur geldig en werkt één keer. Een extra e-mailadres mag ook; de mail gaat altijd naar het hoofdadres.
+- Het antwoord op het scherm is altijd hetzelfde, ook als het adres niet bestaat of het account uit staat. Zo kan niemand uitzoeken welke adressen een account hebben. Per adres gaan er hoogstens 3 mails per uur uit.
+- Het oude wachtwoord blijft werken tot er een nieuw is gekozen. Staat tweestapsverificatie aan, dan blijft die gewoon gelden.
+- De links zijn ondertekend met `SECRET_KEY`. Wijzig je die sleutel, dan werken verstuurde links niet meer.
+
 ## Meerdere e-mailadressen per gebruiker
 
 Heeft iemand meer dan één e-mailadres (bijvoorbeeld een privé- en een werkadres), dan vult de beheerder de extra adressen in onder **Instellingen → Gebruikers → Bewerken → Extra e-mailadressen**, één per regel. Daarna:
