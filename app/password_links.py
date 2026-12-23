@@ -13,10 +13,10 @@ from datetime import timedelta
 
 from itsdangerous import BadData, URLSafeTimedSerializer
 
-from . import mailer
+from . import mailconfig, mailer
 from .config import get_settings
 from .i18n import translate
-from .models import User
+from .models import Role, User
 
 WELCOME = "welcome"
 RESET = "reset"
@@ -56,6 +56,24 @@ def check(db, token: str) -> tuple[User, str] | None:
     return user, kind
 
 
+# Volgorde van de rollen in de uitleg: zoals een declaratie door het proces gaat.
+GUIDE_ROLES = (Role.CHAIR, Role.TREASURER, Role.SECRETARY, Role.ADMIN, Role.MEMBER)
+
+
+def guide(user: User, mailbox: str) -> str:
+    """Korte uitleg voor de welkomstmail: hoe het proces loopt en wat deze gebruiker zelf doet."""
+    settings = get_settings()
+    lang = user.language
+    parts = [translate("welcome.guide.process", lang)]
+    if "@" in mailbox:
+        parts.append(translate("welcome.guide.mailbox", lang, mailbox=mailbox))
+    roles = [translate(f"welcome.guide.role.{r.value}", lang) for r in GUIDE_ROLES if user.has_role(r)]
+    if roles:
+        parts.append(translate("welcome.guide.your_role", lang) + "\n" + "\n".join(f"- {r}" for r in roles))
+    parts.append(translate("welcome.guide.help", lang, help=f"{settings.base_url}/help"))
+    return "\n\n".join(parts)
+
+
 def welcome_mail(user: User, invited_by: User | None = None) -> mailer.Mail:
     settings = get_settings()
     lang = user.language
@@ -68,6 +86,7 @@ def welcome_mail(user: User, invited_by: User | None = None) -> mailer.Mail:
             by=invited_by.name if invited_by else settings.app_name,
             email=user.email, url=make_url(user, WELCOME), days=WELCOME_DAYS,
             login=f"{settings.base_url}/login",
+            guide=guide(user, mailconfig.load().imap_user),
         ),
     )
 

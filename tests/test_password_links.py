@@ -128,3 +128,14 @@ def test_reset_link_expires_but_welcome_link_lasts_longer(db, client, staff, mon
     assert client.get(welcome).status_code == 200
     monkeypatch.setattr(time, "time", lambda: real() + 8 * 24 * 3600)
     assert client.get(welcome).status_code == 410
+
+
+def test_welcome_mail_explains_process_and_own_role(db, client, staff):
+    login(client, "boekhouder@example.org")
+    client.post("/portal/users", data={"email": "nieuw@example.org", "name": "Nina Nieuw", "send_welcome": "true",
+                                       "language": "nl", "roles": ["chair", "admin"]})
+    body = mailer.outbox[-1].get_content()
+    assert "Zo werkt het" in body
+    assert "Voorzitter:" in body and "Beheerder:" in body
+    assert "Secretaris:" not in body
+    assert "http://testserver/help" in body

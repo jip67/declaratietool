@@ -132,7 +132,7 @@ Iedereen zet dit zelf aan of uit onder zijn naam (**Eenvoudige weergave**). De b
 
 ## Nieuwe gebruikers en wachtwoord vergeten
 
-Bij **Instellingen → Gebruikers → Gebruiker toevoegen** staat het vinkje **Welkomstmail sturen** standaard aan. De nieuwe gebruiker krijgt dan een mail met een link om zelf een wachtwoord te kiezen. Het wachtwoordveld mag je dan leeg laten. Vul je wel een wachtwoord in, dan werkt dat ook, en kan de gebruiker via de link alsnog een eigen wachtwoord kiezen.
+Bij **Instellingen → Gebruikers → Gebruiker toevoegen** staat het vinkje **Welkomstmail sturen** standaard aan. De nieuwe gebruiker krijgt dan een mail met een link om zelf een wachtwoord te kiezen, een korte uitleg over hoe een declaratie door het proces gaat, wat hij zelf doet (per rol), het declaratie-adres en een link naar de helppagina. Het wachtwoordveld mag je dan leeg laten. Vul je wel een wachtwoord in, dan werkt dat ook, en kan de gebruiker via de link alsnog een eigen wachtwoord kiezen.
 
 - De link in de welkomstmail is 7 dagen geldig en werkt één keer.
 - Heeft iemand de mail niet gekregen, of is de link verlopen? Kies bij de gebruiker **Bewerken → Welkomstmail opnieuw sturen**.
