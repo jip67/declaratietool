@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ t('forgot.title') }}{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>{{ t('forgot.title') }}</h1>
+  {% if sent %}
+  <p class="success">{{ t('forgot.sent', hours=hours) }}</p>
+  {% else %}
+  <p>{{ t('forgot.intro') }}</p>
+  <form method="post" action="/login/forgot">
+    <label>{{ t('field.email') }}<input type="email" name="email" required autofocus autocomplete="username"></label>
+    <button class="primary">{{ t('forgot.submit') }}</button>
+  </form>
+  {% endif %}
+  <p><a href="/login">{{ t('login2fa.back') }}</a></p>
+</section>
+{% endblock %}

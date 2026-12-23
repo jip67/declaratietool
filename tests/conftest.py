@@ -27,6 +27,7 @@ def env(tmp_path, monkeypatch):
     from app.routes import auth
 
     auth._failures.clear()
+    auth._reset_requests.clear()
     yield
     reset_engine()
     get_settings.cache_clear()

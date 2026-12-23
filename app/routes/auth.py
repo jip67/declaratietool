@@ -9,7 +9,7 @@ from fastapi.responses import RedirectResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from .. import activity, mailer, notifications, totp, workflow
+from .. import activity, mailer, notifications, password_links, totp, workflow
 from ..db import get_db
 from ..i18n import available_languages, translate
 from ..models import Role, User
@@ -42,8 +42,9 @@ def _safe_next(target: str | None) -> str:
 
 
 @router.get("/login")
-def login_page(request: Request, next: str = "/portal"):
-    return render(request, "login.html", request_language(request), next=_safe_next(next), error=None)
+def login_page(request: Request, next: str = "/portal", password_set: bool = False):
+    message = "password_link.done" if password_set else None
+    return render(request, "login.html", request_language(request), next=_safe_next(next), error=None, message=message)
 
 
 @router.post("/login")
@@ -96,6 +97,86 @@ def login(
             _send_email_code(db, user, background)
         return RedirectResponse("/login/2fa", status_code=303)
     return _finish_login(request, db, user, ip, agent, next, background)
+
+
+# ---------------------------------------------------------------- wachtwoord vergeten / instellen
+
+# Niet eindeloos mails laten versturen: per adres en per IP-adres een maximum per uur.
+MAX_RESET_MAILS = 3
+MAX_RESET_MAILS_PER_IP = 10
+RESET_WINDOW = timedelta(hours=1)
+_reset_requests: dict[str, list[datetime]] = defaultdict(list)
+
+
+def _reset_allowed(key: str, limit: int) -> bool:
+    cutoff = datetime.now(UTC) - RESET_WINDOW
+    _reset_requests[key] = [t for t in _reset_requests[key] if t > cutoff]
+    if len(_reset_requests[key]) >= limit:
+        return False
+    _reset_requests[key].append(datetime.now(UTC))
+    return True
+
+
+@router.get("/login/forgot")
+def forgot_page(request: Request):
+    return render(request, "login_forgot.html", request_language(request), sent=False)
+
+
+@router.post("/login/forgot")
+def forgot(request: Request, background: BackgroundTasks, email: str = Form(...), db: Session = Depends(get_db)):
+    """Stuurt een link als het adres bij een actieve gebruiker hoort. Het antwoord is altijd hetzelfde,
+    zodat niemand zo kan uitzoeken welke adressen een account hebben."""
+    user = workflow.user_by_email(db, email)
+    ip = request.client.host if request.client else "?"
+    if (
+        user is not None
+        and user.active
+        and _reset_allowed("ip:" + ip, MAX_RESET_MAILS_PER_IP)
+        and _reset_allowed(user.email, MAX_RESET_MAILS)
+    ):
+        # Altijd naar het hoofdadres, ook als iemand een extra adres invult.
+        background.add_task(mailer.send, password_links.reset_mail(user))
+    return render(request, "login_forgot.html", request_language(request), sent=True, hours=password_links.RESET_HOURS)
+
+
+def _render_password(request: Request, token: str, user: User, kind: str, error: str | None = None, status_code: int = 200):
+    lang = request_language(request, user.language)
+    return render(
+        request, "login_password.html", lang, status_code=status_code,
+        token=token, target=user, kind=kind, error=error, invalid=False,
+    )
+
+
+@router.get("/login/password/{token}")
+def password_page(token: str, request: Request, db: Session = Depends(get_db)):
+    found = password_links.check(db, token)
+    if found is None:
+        return render(request, "login_password.html", request_language(request), status_code=410, invalid=True)
+    return _render_password(request, token, *found)
+
+
+@router.post("/login/password/{token}")
+def password_set(
+    token: str,
+    request: Request,
+    password: str = Form(""),
+    password2: str = Form(""),
+    db: Session = Depends(get_db),
+):
+    found = password_links.check(db, token)
+    if found is None:
+        return render(request, "login_password.html", request_language(request), status_code=410, invalid=True)
+    user, kind = found
+    if len(password) < 10:
+        return _render_password(request, token, user, kind, error="error.password_short", status_code=422)
+    if password != password2:
+        return _render_password(request, token, user, kind, error="error.password_mismatch", status_code=422)
+    user.password_hash = hash_password(password)
+    db.commit()
+    # Wie zijn wachtwoord vergat en het nu heeft hersteld, mag het meteen opnieuw proberen.
+    _failures.pop(user.email, None)
+    request.session.clear()
+    return RedirectResponse("/login?password_set=1", status_code=303)
 
 
 def _send_email_code(db: Session, user: User, background: BackgroundTasks) -> None:

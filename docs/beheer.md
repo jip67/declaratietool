@@ -276,7 +276,7 @@ De tool draait vanzelf. Wat je als beheerder af en toe doet:
 | Taak | Hoe |
 | --- | --- |
 | Nieuwe bestuurder | **Instellingen → Gebruikers → toevoegen** met de juiste rol; het oude account uitzetten (geschiedenis blijft kloppen) |
-| Iemand kan niet inloggen | **Gebruikers → Bewerken**: nieuw wachtwoord, of 2FA resetten. In het **Logboek** zie je waarom een poging mislukte (bij 5 foute pogingen 15 minuten blokkade) |
+| Iemand kan niet inloggen | Laat diegene **Wachtwoord vergeten?** op het inlogscherm gebruiken, of kies **Gebruikers → Bewerken → Welkomstmail opnieuw sturen**. Of stel daar zelf een nieuw wachtwoord in, of reset 2FA. In het **Logboek** zie je waarom een poging mislukte (bij 5 foute pogingen 15 minuten blokkade) |
 | Iemand helpen met de tool | **Gebruikers → Meekijken**: je ziet precies wat die persoon ziet, zonder iets te kunnen wijzigen |
 | Fout in een declaratie | **Declaratie bewerken** (beheerder), **Bijlage vervangen**, of **Laatste stap ongedaan maken** |
 | Testdeclaraties opruimen | **Declaratie wissen** onderaan de declaratie (definitief) |
@@ -356,12 +356,12 @@ Waar geheimen staan:
 
 | Geheim | Waar | Kwijt? |
 | --- | --- | --- |
-| `SECRET_KEY` | `.env`, en in elke back-up | Nieuwe maken (`openssl rand -hex 32`); iedereen moet opnieuw inloggen en het mailwachtwoord moet opnieuw in Mailinstellingen |
+| `SECRET_KEY` | `.env`, en in elke back-up | Nieuwe maken (`openssl rand -hex 32`); iedereen moet opnieuw inloggen, verstuurde welkomst- en wachtwoordlinks werken niet meer en het mailwachtwoord moet opnieuw in Mailinstellingen |
 | `POSTGRES_PASSWORD` | `.env`, en in elke back-up | Niet veranderen zolang de database bestaat |
 | Mailwachtwoord | `.env` en/of versleuteld in de database (Mailinstellingen) | Opnieuw instellen bij de mailaanbieder en invullen in Mailinstellingen |
 | Back-upsleutel | `/etc/declaratietool/backup.key` en **in je wachtwoordmanager** | Oude back-ups zijn dan niet meer te openen |
 | Google Drive-koppeling | `/etc/declaratietool/rclone.conf` | `backup.sh setup` opnieuw draaien |
-| Wachtwoorden van gebruikers | als scrypt-hash in de database | Beheerder stelt een nieuw wachtwoord in |
+| Wachtwoorden van gebruikers | als scrypt-hash in de database | Gebruiker kiest **Wachtwoord vergeten?**, of beheerder stuurt een welkomstmail of stelt een nieuw wachtwoord in |
 
 Zet `.env`, de back-upsleutel of wachtwoorden **nooit** in GitHub. `.env` staat daarom in `.gitignore`.
 
