@@ -483,7 +483,7 @@
   "forgot.mail.subject": "[{app}] Nieuw wachtwoord kiezen",
   "forgot.mail.body": "Hallo {name},\n\nIemand heeft gevraagd om een nieuw wachtwoord voor je account bij {app}. Kies hier een nieuw wachtwoord:\n\n{url}\n\nDe link is {hours} uur geldig en werkt één keer.\n\nHeb je dit niet zelf gevraagd? Dan kun je deze mail negeren; je huidige wachtwoord blijft gewoon werken.",
   "welcome.mail.subject": "[{app}] Je account is klaar",
-  "welcome.mail.body": "Hallo {name},\n\n{by} heeft een account voor je aangemaakt in {app} van {org}.\n\nKies via deze link zelf een wachtwoord:\n\n{url}\n\nDe link is {days} dagen geldig en werkt één keer. Daarna log je in op {login} met je e-mailadres ({email}) en dat wachtwoord.\n\nIs de link verlopen? Kies dan op de inlogpagina \"Wachtwoord vergeten?\".",
+  "welcome.mail.body": "Hallo {name},\n\n{by} heeft een account voor je aangemaakt in {app} van {org}.\n\nKies via deze link zelf een wachtwoord:\n\n{url}\n\nDe link is {days} dagen geldig en werkt één keer. Daarna log je in op {login} met je e-mailadres ({email}) en dat wachtwoord.\n\nIs de link verlopen? Kies dan op de inlogpagina \"Wachtwoord vergeten?\".\n\n{guide}",
   "welcome.setting": "Welkomstmail sturen",
   "welcome.setting_help": "De nieuwe gebruiker krijgt een mail met een link om zelf een wachtwoord te kiezen. Laat je het wachtwoordveld leeg, dan is dat de enige manier om in te loggen.",
   "welcome.sent": "Er is een welkomstmail gestuurd aan {name} ({email}).",
@@ -501,5 +501,14 @@
   "password_link.submit": "Wachtwoord opslaan",
   "password_link.done": "Je wachtwoord is opgeslagen. Je kunt nu inloggen.",
   "password_link.invalid_title": "Deze link werkt niet meer",
-  "password_link.invalid": "De link is verlopen of al gebruikt. Vraag hieronder een nieuwe aan."
+  "password_link.invalid": "De link is verlopen of al gebruikt. Vraag hieronder een nieuwe aan.",
+  "welcome.guide.process": "Zo werkt het\n------------\n1. Iemand mailt een foto of pdf van de bon naar het declaratie-adres en krijgt een link om rekeningnummer, tenaamstelling, bedrag en omschrijving in te vullen.\n2. De voorzitter controleert de declaratie, keurt goed en zet een paraaf.\n3. De boekhouder zet de betaling klaar bij de bank.\n4. De secretaris voert de betaling uit.\nDe indiener krijgt bij elke stap bericht. Wie een taak heeft, krijgt daarvan een mail en zolang die openstaat een dagelijkse herinnering.",
+  "welcome.guide.mailbox": "Het declaratie-adres is: {mailbox}",
+  "welcome.guide.your_role": "Wat jij doet",
+  "welcome.guide.role.chair": "Voorzitter: je krijgt een mail als een declaratie klaarstaat. Log in, bekijk de bon en keur goed met je paraaf, of wijs af met een reden.",
+  "welcome.guide.role.treasurer": "Boekhouder: na goedkeuring zet je de betaling klaar bij de bank en klikt dan op 'Betaling is klaargezet'.",
+  "welcome.guide.role.secretary": "Secretaris: je voert de klaargezette betaling uit bij de bank en klikt dan op 'Betaling is uitgevoerd'.",
+  "welcome.guide.role.admin": "Beheerder: onder Instellingen beheer je gebruikers, mailinstellingen en updates.",
+  "welcome.guide.role.member": "Gebruiker: je kunt inloggen om zelf een declaratie in te dienen en de stand van je eigen declaraties te volgen.",
+  "welcome.guide.help": "Meer uitleg vind je na het inloggen op de helppagina: {help}\nOnder je eigen naam (rechtsboven) kun je je wachtwoord en taal wijzigen en tweestapsverificatie aanzetten."
 }

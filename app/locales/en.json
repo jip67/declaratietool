@@ -483,7 +483,7 @@
   "forgot.mail.subject": "[{app}] Choose a new password",
   "forgot.mail.body": "Hello {name},\n\nSomeone asked for a new password for your account at {app}. Choose a new password here:\n\n{url}\n\nThe link is valid for {hours} hours and works once.\n\nDidn't ask for this? Then you can ignore this email; your current password keeps working.",
   "welcome.mail.subject": "[{app}] Your account is ready",
-  "welcome.mail.body": "Hello {name},\n\n{by} has created an account for you in {app} of {org}.\n\nChoose your own password using this link:\n\n{url}\n\nThe link is valid for {days} days and works once. After that, log in at {login} with your email address ({email}) and that password.\n\nHas the link expired? Then choose \"Forgot your password?\" on the login page.",
+  "welcome.mail.body": "Hello {name},\n\n{by} has created an account for you in {app} of {org}.\n\nChoose your own password using this link:\n\n{url}\n\nThe link is valid for {days} days and works once. After that, log in at {login} with your email address ({email}) and that password.\n\nHas the link expired? Then choose \"Forgot your password?\" on the login page.\n\n{guide}",
   "welcome.setting": "Send welcome email",
   "welcome.setting_help": "The new user receives an email with a link to choose their own password. If you leave the password field empty, that is the only way to log in.",
   "welcome.sent": "A welcome email has been sent to {name} ({email}).",
@@ -501,5 +501,14 @@
   "password_link.submit": "Save password",
   "password_link.done": "Your password has been saved. You can now log in.",
   "password_link.invalid_title": "This link no longer works",
-  "password_link.invalid": "The link has expired or has already been used. Request a new one below."
+  "password_link.invalid": "The link has expired or has already been used. Request a new one below.",
+  "welcome.guide.process": "How it works\n------------\n1. Someone emails a photo or pdf of the receipt to the claims address and gets a link to fill in account number, account holder, amount and description.\n2. The chair checks the claim, approves it and adds their initials.\n3. The treasurer prepares the payment at the bank.\n4. The secretary executes the payment.\nThe submitter is informed at every step. Whoever has a task receives an email about it, and a daily reminder while it is still open.",
+  "welcome.guide.mailbox": "The claims address is: {mailbox}",
+  "welcome.guide.your_role": "What you do",
+  "welcome.guide.role.chair": "Chair: you receive an email when a claim is ready. Log in, check the receipt and approve it with your initials, or reject it with a reason.",
+  "welcome.guide.role.treasurer": "Treasurer: after approval you prepare the payment at the bank and then click 'Payment has been prepared'.",
+  "welcome.guide.role.secretary": "Secretary: you execute the prepared payment at the bank and then click 'Payment has been made'.",
+  "welcome.guide.role.admin": "Administrator: under Settings you manage users, mail settings and updates.",
+  "welcome.guide.role.member": "Member: you can log in to submit a claim yourself and follow the status of your own claims.",
+  "welcome.guide.help": "More explanation is on the help page after you log in: {help}\nUnder your own name (top right) you can change your password and language and turn on two-step verification."
 }
