@@ -21,6 +21,10 @@
       <input name="amount" inputmode="decimal" placeholder="12,50" value="{{ form.amount }}" required>
       {% if errors.amount %}<span class="error">{{ t(errors.amount) }}</span>{% endif %}
     </label>
+    <label>{{ t('field.invoice_info') }}
+      <input name="invoice_info" maxlength="500" value="{{ form.invoice_info }}">
+      <span class="muted small">{{ t('field.invoice_info_hint') }}</span>
+    </label>
     <label>{{ t('field.description') }}
       <textarea name="description" rows="3" required>{{ form.description }}</textarea>
       {% if errors.description %}<span class="error">{{ t(errors.description) }}</span>{% endif %}
@@ -40,6 +44,7 @@
   {% else %}
   <dl class="details">
     <dt>{{ t('field.amount') }}</dt><dd>{{ claim.amount_display }}</dd>
+    <dt>{{ t('field.invoice_info') }}</dt><dd>{{ claim.invoice_info or '-' }}</dd>
     <dt>{{ t('field.description') }}</dt><dd>{{ claim.description }}</dd>
     <dt>{{ t('field.iban') }}</dt><dd>{{ claim.iban|iban }}</dd>
     <dt>{{ t('field.account_holder') }}</dt><dd>{{ claim.account_holder }}</dd>

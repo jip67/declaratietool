@@ -72,6 +72,19 @@
   <dl class="details">
     <dt>{{ t('field.submitter') }}</dt><dd>{{ claim.submitter.name }} &lt;{{ claim.submitter.email }}&gt;</dd>
     <dt>{{ t('field.amount') }}</dt><dd>{{ claim.amount_display }}</dd>
+    <dt>{{ t('field.invoice_info') }}</dt>
+    <dd class="with-edit">{{ claim.invoice_info or '-' }}
+      {% if can_edit_invoice_info %}
+      <details class="inline-edit" id="invoice-info">
+        <summary>{{ t('invoice.edit') }}</summary>
+        <form method="post" action="/portal/claims/{{ claim.id }}/invoice-info">
+          <input name="invoice_info" maxlength="500" value="{{ claim.invoice_info }}" aria-label="{{ t('field.invoice_info') }}">
+          <span class="muted small">{{ t('field.invoice_info_hint_staff') }}</span>
+          <button>{{ t('action.save') }}</button>
+        </form>
+      </details>
+      {% endif %}
+    </dd>
     <dt>{{ t('field.description') }}</dt><dd>{{ claim.description or '-' }}</dd>
     <dt>{{ t('field.iban') }}</dt><dd>{{ claim.iban|iban or '-' }}</dd>
     <dt>{{ t('field.account_holder') }}</dt><dd>{{ claim.account_holder or '-' }}</dd>

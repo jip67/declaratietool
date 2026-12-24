@@ -8,7 +8,7 @@ from fastapi.responses import RedirectResponse
 from sqlalchemy import func, or_, select, update
 from sqlalchemy.orm import Session
 
-from .. import activity, mailconfig, mailer, notifications, password_links, stamping, storage, updates, workflow
+from .. import activity, invoice_reader, mailconfig, mailer, notifications, password_links, stamping, storage, updates, workflow
 from ..config import get_settings
 from ..db import get_db
 from ..i18n import available_languages
@@ -119,6 +119,7 @@ async def new_claim(
     iban: str = Form(""),
     account_holder: str = Form(""),
     description: str = Form(""),
+    invoice_info: str = Form(""),
     amount: str = Form(""),
     signed_by: str = Form(""),
     files: list[UploadFile] = File(default=[]),
@@ -129,7 +130,7 @@ async def new_claim(
         # Een gebruiker dient altijd voor zichzelf in.
         email, name = user.email, user.name
     form = {"email": email, "name": name, "iban": iban, "account_holder": account_holder,
-            "description": description, "amount": amount, "signed_by": signed_by}
+            "description": description, "invoice_info": invoice_info, "amount": amount, "signed_by": signed_by}
     errors = {}
     signers = _signers(db, user)
     signer = None
@@ -163,7 +164,9 @@ async def new_claim(
                       signers=signers)
 
     submitter = workflow.get_or_create_submitter(db, email, name)
-    claim = workflow.create_claim(db, submitter, uploads, source="portal", created_by=user)
+    # Zelf ingevulde omschrijving 1 gaat voor; anders stelt de tool hem voor op basis van de factuur.
+    claim = workflow.create_claim(db, submitter, uploads, source="portal", created_by=user,
+                                  invoice_info=invoice_info if invoice_info.strip() else None)
     if signer is not None:
         # Factuur die de voorzitter al tekende: de paraafstap vervalt zodra de gegevens compleet zijn.
         workflow.mark_signed_on_paper(db, claim, user, signer)
@@ -188,6 +191,7 @@ def claim_detail(claim_id: int, request: Request, user: User = Depends(current_u
         can_mark_signed=workflow.can_mark_signed(claim, user), can_cancel_signed=workflow.can_cancel_signed(claim, user),
         signers=workflow.chairs(db, claim) if workflow.can_mark_signed(claim, user) else [],
         error=request.query_params.get("error"), link=workflow.claim_link(claim),
+        can_edit_invoice_info=can_edit_invoice_info(claim, user),
     )
 
 
@@ -280,6 +284,7 @@ def _claim_form(claim: Claim) -> dict:
     return {
         "name": claim.submitter.name,
         "email": claim.submitter.email,
+        "invoice_info": claim.invoice_info,
         "description": claim.description,
         "amount": f"{claim.amount_cents / 100:.2f}".replace(".", ",") if claim.amount_cents is not None else "",
         "iban": claim.iban,
@@ -307,6 +312,7 @@ def edit_claim(
     name: str = Form(""),
     email: str = Form(""),
     resend: str = Form(""),
+    invoice_info: str | None = Form(None),
     description: str = Form(""),
     amount: str = Form(""),
     iban: str = Form(""),
@@ -316,8 +322,8 @@ def edit_claim(
 ):
     """De beheerder past de gegevens van een declaratie aan, in elke status. De status verandert niet."""
     claim = _claim(db, claim_id, user)
-    form = {"name": name, "email": email, "description": description, "amount": amount, "iban": iban,
-            "account_holder": account_holder}
+    form = {"name": name, "email": email, "invoice_info": invoice_info or "", "description": description, "amount": amount,
+            "iban": iban, "account_holder": account_holder}
     email = email.strip().lower()
     if claim.status_enum == Status.RECEIVED:
         # Nog niet compleet ingediend: lege velden mogen, ingevulde velden moeten kloppen.
@@ -352,6 +358,8 @@ def edit_claim(
                 new_holder = claim.account_holder
     if name.strip():
         claim.submitter.name = name.strip()
+    if invoice_info is not None:
+        claim.invoice_info = invoice_info.strip()[:invoice_reader.MAX_LENGTH]
     claim.description = description.strip()
     claim.amount_cents = cents
     claim.iban = new_iban
@@ -365,6 +373,31 @@ def edit_claim(
             workflow.notify_received(claim)
         else:
             workflow.notify_submitter_status(claim, always=True)
+    return RedirectResponse(f"/portal/claims/{claim_id}", status_code=303)
+
+
+def can_edit_invoice_info(claim: Claim, user: User) -> bool:
+    """Boekhouder, secretaris en beheerder passen omschrijving 1 aan, in elke status (de indiener via zijn link)."""
+    if claim.is_test:
+        return user.id == claim.test_user_id
+    return any(user.has_role(r) for r in (Role.TREASURER, Role.SECRETARY, Role.ADMIN))
+
+
+@router.post("/claims/{claim_id}/invoice-info")
+def edit_invoice_info(
+    claim_id: int,
+    invoice_info: str = Form(""),
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
+):
+    claim = _claim(db, claim_id, user)
+    if not can_edit_invoice_info(claim, user):
+        raise HTTPException(status_code=403)
+    value = invoice_info.strip()[:invoice_reader.MAX_LENGTH]
+    if value != claim.invoice_info:
+        claim.invoice_info = value
+        workflow.log_event(db, claim, "edited", user, note="invoice_info")
+        db.commit()
     return RedirectResponse(f"/portal/claims/{claim_id}", status_code=303)
 
 

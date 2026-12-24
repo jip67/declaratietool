@@ -145,6 +145,13 @@ details.replace { margin: -.5rem 0 1rem; font-size: .9rem; }
 details.replace summary { cursor: pointer; color: var(--primary); }
 details.signed-paper { margin: 0 0 1rem; }
 details.signed-paper summary { cursor: pointer; color: var(--primary); }
+dl.details dd.with-edit { white-space: normal; }
+details.inline-edit { display: inline-block; margin-left: .5rem; font-size: .9rem; }
+details.inline-edit summary { cursor: pointer; color: var(--primary); }
+details.inline-edit form { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin-top: .4rem; }
+details.inline-edit input { flex: 1 1 16rem; }
+details.inline-edit[open] { display: block; margin-left: 0; }
+table.claims .desc1 { display: block; color: var(--muted, #667); font-size: .85em; }
 .signed-paper-note { border-left: 3px solid var(--primary); padding: .25rem 0 .25rem .75rem; margin: 0 0 1rem; }
 .signed-paper-note p { margin: 0 0 .5rem; }
 .attachment .thumb-row { display: flex; align-items: center; gap: .75rem; padding: .4rem; border: 1px solid var(--line); border-radius: 8px; }

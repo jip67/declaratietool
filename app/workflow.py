@@ -17,7 +17,7 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from . import approval_links, mailer, notifications, storage
+from . import approval_links, invoice_reader, mailer, notifications, storage
 from .config import get_settings
 from .i18n import translate
 from .models import ROLE_FOR_STATUS, Attachment, Claim, Event, Role, Status, Submitter, User, UserEmail, utcnow
@@ -253,6 +253,7 @@ def claim_summary(claim: Claim, lang: str, signer_line: bool = True) -> str:
         f"{t('field.reference')}: {claim.reference}",
         f"{t('field.submitter')}: {claim.submitter.name or claim.submitter.email} <{claim.submitter.email}>",
         f"{t('field.amount')}: {claim.amount_display}",
+        *([f"{t('field.invoice_info')}: {claim.invoice_info}"] if claim.invoice_info else []),
         f"{t('field.description')}: {claim.description}",
         f"{t('field.iban')}: {format_iban(claim.iban)}",
         f"{t('field.account_holder')}: {claim.account_holder}",
@@ -382,10 +383,12 @@ def create_claim(
     source: str = "email",
     created_by: User | None = None,
     test_user: User | None = None,
+    invoice_info: str | None = None,
 ) -> Claim:
     """Maakt een nieuwe declaratie met bijlagen. files = [(bestandsnaam, content_type, data)].
 
-    test_user: maak een testdeclaratie waarin deze beheerder alle rollen speelt (zie create_test_claim)."""
+    test_user: maak een testdeclaratie waarin deze beheerder alle rollen speelt (zie create_test_claim).
+    invoice_info: omschrijving 1 zoals ingevuld; None = voorstel maken uit de factuur."""
     claim = Claim(submitter=submitter, source=source, created_by_id=created_by.id if created_by else None,
                   test_user_id=test_user.id if test_user else None)
     # Onthouden rekeninggegevens alvast invullen (aan te passen door de indiener).
@@ -395,6 +398,12 @@ def create_claim(
     assign_reference(db, claim)
     for filename, ctype, data in files:
         storage.save_attachment(db, claim, filename, ctype, data)
+    if invoice_info is None:
+        # Leverancier en factuurnummer van de factuur lezen, als voorstel voor omschrijving 1.
+        invoice_info = invoice_reader.suggest(
+            files, submitter.language, exclude=[get_settings().organisation_name, submitter.name]
+        )
+    claim.invoice_info = invoice_info.strip()[:invoice_reader.MAX_LENGTH]
     log_event(db, claim, "created", created_by, note=source)
     db.flush()
     return claim
@@ -445,6 +454,7 @@ def complete_details(
     account_holder: str,
     description: str,
     amount_cents: int,
+    invoice_info: str | None = None,
     remember: bool = True,
     user: User | None = None,
     inform: bool = True,
@@ -458,6 +468,8 @@ def complete_details(
     claim.iban = normalize_iban(iban)
     claim.account_holder = account_holder.strip()
     claim.description = description.strip()
+    if invoice_info is not None:
+        claim.invoice_info = invoice_info.strip()[:invoice_reader.MAX_LENGTH]
     claim.amount_cents = amount_cents
     if remember:
         claim.submitter.iban = claim.iban

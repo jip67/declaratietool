@@ -5,6 +5,8 @@
 1. Mail een foto of pdf van de bon naar het declaratie-adres. Heb je een account met de rol **Gebruiker**, dan kun je ook inloggen en de bon toevoegen via **Nieuwe declaratie**. Meerdere bonnen in één mail worden één declaratie. Het onderwerp van de mail wordt alvast als omschrijving ingevuld.
 2. Je krijgt een bevestiging met een persoonlijke link.
 3. Vul via die link het bedrag, de omschrijving, je IBAN en de tenaamstelling in. Vink "onthouden" aan, dan staan je rekeninggegevens er de volgende keer al.
+
+   Er zijn twee omschrijvingen. **Omschrijving 1** is de leverancier en het factuurnummer: die leest de tool zelf van de bon of factuur en vult ze alvast in. Klopt het niet, of staat er niets, pas het dan aan. **Omschrijving 2** is je eigen omschrijving, zoals voorheen.
 4. Je krijgt een mail als de declaratie is betaald (of afgewezen, met reden). Wil je ook een mail bij de tussenstappen (goedgekeurd, betaling klaargezet), vink dat dan aan op je declaratiepagina; die keuze geldt ook voor volgende declaraties en is altijd weer uit te zetten. Via dezelfde link kun je altijd de status bekijken.
 
 Tot de voorzitter heeft goedgekeurd kun je je gegevens nog aanpassen.
@@ -115,6 +117,12 @@ Onderaan elke declaratie staat het blok **Interne opmerkingen**, met het label *
 Per ongeluk goedgekeurd, klaargezet, uitgevoerd of afgewezen? Open de declaratie en kies **Laatste stap ongedaan maken**. De declaratie gaat terug naar de vorige status; bij een teruggedraaide goedkeuring verdwijnt ook de paraaf op de bonnen. Dit kan degene die de stap zette, en een beheerder. De indiener krijgt een statusupdate, wie weer aan zet is krijgt een bericht, en in de geschiedenis staat "Stap ongedaan gemaakt". Je kunt zo ook meerdere stappen achter elkaar terugdraaien.
 
 ## Declaratie bewerken of wissen (beheerder)
+
+### Omschrijving 1 (leverancier en factuurnummer)
+
+Bij een nieuwe declaratie leest de tool de naam van de leverancier en het factuurnummer van de eerste bijlage en vult die in als omschrijving 1. Bij een digitale pdf gebruikt de tool de tekst uit het bestand; bij een foto of gescande pdf herkent hij de tekst met Tesseract (OCR). Dat gebeurt op de eigen server: de bon gaat nergens anders heen. Bij een scherpe pdf klopt het voorstel meestal, bij een scheve of vage foto minder vaak; vindt de tool niets, dan blijft het veld leeg.
+
+De indiener past omschrijving 1 aan via zijn link (zolang hij de gegevens nog mag wijzigen). Boekhouder, secretaris en beheerder passen hem aan bij de declaratie met **Aanpassen**, in elke status; dat komt in de geschiedenis te staan.
 
 Een beheerder ziet bij elke declaratie de knop **Declaratie bewerken**. Daarmee pas je naam en e-mailadres van de indiener, bedrag, omschrijving, IBAN en tenaamstelling aan, ook als de declaratie al is goedgekeurd of betaald. De status verandert niet en de indiener krijgt geen mail; in de geschiedenis staat "Gegevens aangepast door beheerder", met welke velden zijn gewijzigd.
 

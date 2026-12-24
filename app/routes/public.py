@@ -45,6 +45,7 @@ def claim_page(token: str, request: Request, db: Session = Depends(get_db)):
     form = {
         "iban": claim.iban,
         "account_holder": claim.account_holder,
+        "invoice_info": claim.invoice_info,
         "description": claim.description,
         "amount": amount,
     }
@@ -68,6 +69,7 @@ def claim_submit(
     iban: str = Form(""),
     account_holder: str = Form(""),
     description: str = Form(""),
+    invoice_info: str = Form(""),
     amount: str = Form(""),
     remember: bool = Form(False),
     updates: bool = Form(False),
@@ -79,7 +81,8 @@ def claim_submit(
         return RedirectResponse(f"/c/{token}", status_code=303)
     errors, cents = validate_details(iban, account_holder, description, amount)
     if errors:
-        form = {"iban": iban, "account_holder": account_holder, "description": description, "amount": amount}
+        form = {"iban": iban, "account_holder": account_holder, "description": description, "amount": amount,
+                "invoice_info": invoice_info}
         return render(
             request, "public/claim.html", lang, status_code=422,
             claim=claim, form=form, errors=errors, editable=True, saved=False, updates_saved=False,
@@ -87,7 +90,7 @@ def claim_submit(
     claim.submitter.status_updates = updates
     workflow.complete_details(
         db, claim, iban=iban, account_holder=account_holder, description=description,
-        amount_cents=cents, remember=remember,
+        invoice_info=invoice_info, amount_cents=cents, remember=remember,
     )
     db.commit()
     return RedirectResponse(f"/c/{token}?saved=1", status_code=303)

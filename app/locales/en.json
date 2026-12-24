@@ -18,7 +18,12 @@
   "field.submitter": "Submitter",
   "field.submitter_email": "Submitter email",
   "field.submitter_name": "Submitter name",
-  "field.description": "Description",
+  "field.description": "Description 2",
+  "field.description_column": "Description",
+  "field.invoice_info": "Description 1",
+  "field.invoice_info_hint": "Supplier and invoice number. The tool reads this from the invoice; change it if it is wrong.",
+  "field.invoice_info_hint_new": "Supplier and invoice number. Leave empty and the tool reads it from the invoice.",
+  "field.invoice_info_hint_staff": "Supplier and invoice number, suggested from the invoice.",
   "field.amount": "Amount",
   "field.iban": "Bank account (IBAN)",
   "field.account_holder": "Account holder",
@@ -392,7 +397,7 @@
   "event.attachment_replaced": "Attachment replaced by administrator",
   "edited.name": "name",
   "edited.email": "email address",
-  "edited.description": "description",
+  "edited.description": "description 2",
   "edited.amount": "amount",
   "edited.iban": "account number",
   "edited.account_holder": "account holder",
@@ -510,5 +515,9 @@
   "welcome.guide.role.secretary": "Secretary: you execute the prepared payment at the bank and then click 'Payment has been made'.",
   "welcome.guide.role.admin": "Administrator: under Settings you manage users, mail settings and updates.",
   "welcome.guide.role.member": "Member: you can log in to submit a claim yourself and follow the status of your own claims.",
-  "welcome.guide.help": "More explanation is on the help page after you log in: {help}\nUnder your own name (top right) you can change your password and language and turn on two-step verification."
+  "welcome.guide.help": "More explanation is on the help page after you log in: {help}\nUnder your own name (top right) you can change your password and language and turn on two-step verification.",
+  "invoice.suggestion": "{supplier}, invoice {number}",
+  "invoice.suggestion_number": "Invoice {number}",
+  "invoice.edit": "Change",
+  "edited.invoice_info": "description 1"
 }
