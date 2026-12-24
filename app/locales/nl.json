@@ -18,7 +18,12 @@
   "field.submitter": "Indiener",
   "field.submitter_email": "E-mailadres indiener",
   "field.submitter_name": "Naam indiener",
-  "field.description": "Omschrijving",
+  "field.description": "Omschrijving 2",
+  "field.description_column": "Omschrijving",
+  "field.invoice_info": "Omschrijving 1",
+  "field.invoice_info_hint": "Leverancier en factuurnummer. De tool leest dit zelf van de factuur; klopt het niet, pas het dan aan.",
+  "field.invoice_info_hint_new": "Leverancier en factuurnummer. Leeg laten: de tool leest het zelf van de factuur.",
+  "field.invoice_info_hint_staff": "Leverancier en factuurnummer, voorgesteld op basis van de factuur.",
   "field.amount": "Bedrag",
   "field.iban": "Rekeningnummer (IBAN)",
   "field.account_holder": "Ten name van",
@@ -392,7 +397,7 @@
   "event.attachment_replaced": "Bijlage vervangen door beheerder",
   "edited.name": "naam",
   "edited.email": "e-mailadres",
-  "edited.description": "omschrijving",
+  "edited.description": "omschrijving 2",
   "edited.amount": "bedrag",
   "edited.iban": "rekeningnummer",
   "edited.account_holder": "tenaamstelling",
@@ -510,5 +515,9 @@
   "welcome.guide.role.secretary": "Secretaris: je voert de klaargezette betaling uit bij de bank en klikt dan op 'Betaling is uitgevoerd'.",
   "welcome.guide.role.admin": "Beheerder: onder Instellingen beheer je gebruikers, mailinstellingen en updates.",
   "welcome.guide.role.member": "Gebruiker: je kunt inloggen om zelf een declaratie in te dienen en de stand van je eigen declaraties te volgen.",
-  "welcome.guide.help": "Meer uitleg vind je na het inloggen op de helppagina: {help}\nOnder je eigen naam (rechtsboven) kun je je wachtwoord en taal wijzigen en tweestapsverificatie aanzetten."
+  "welcome.guide.help": "Meer uitleg vind je na het inloggen op de helppagina: {help}\nOnder je eigen naam (rechtsboven) kun je je wachtwoord en taal wijzigen en tweestapsverificatie aanzetten.",
+  "invoice.suggestion": "{supplier}, factuur {number}",
+  "invoice.suggestion_number": "Factuur {number}",
+  "invoice.edit": "Aanpassen",
+  "edited.invoice_info": "omschrijving 1"
 }

@@ -3,6 +3,7 @@
 Een kleine, zelf te hosten webapplicatie om declaraties van een vereniging of stichting af te handelen: van een gemailde foto van een bon tot en met de betaling.
 
 - **Indienen per mail.** Iemand mailt een foto of pdf van de bon naar één vast adres en krijgt direct een bevestiging met een persoonlijke link.
+- **Leverancier en factuurnummer voorgesteld.** De tool leest ze van de bon of factuur (pdf-tekst, of OCR met Tesseract op de eigen server) en vult ze in als omschrijving 1; iedereen die de declaratie bewerkt kan het aanpassen.
 - **Aanvullen via een link.** Via die link vult de indiener bedrag, omschrijving, IBAN en tenaamstelling in. Rekeninggegevens worden onthouden voor een volgende keer (en blijven aan te passen).
 - **Goedkeuren met paraaf.** De voorzitter krijgt een mail, zet met vinger, pen of muis een paraaf en keurt goed; die paraaf komt met naam, datum en kenmerk op de bonnen (pdf).
 - **Betalen.** De boekhouder krijgt een mail met alle gegevens en de geparafeerde bonnen en zet de betaling klaar bij de bank. Daarna krijgt de secretaris bericht om de betaling uit te voeren.

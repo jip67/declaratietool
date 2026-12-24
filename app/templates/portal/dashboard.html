@@ -31,7 +31,7 @@
   <table class="list claims">
     <thead><tr>
       <th>{{ t('field.reference') }}</th><th>{{ t('field.date') }}</th><th>{{ t('field.submitter') }}</th>
-      <th>{{ t('field.description') }}</th><th class="num">{{ t('field.amount') }}</th><th>{{ t('field.status') }}</th>
+      <th>{{ t('field.description_column') }}</th><th class="num">{{ t('field.amount') }}</th><th>{{ t('field.status') }}</th>
     </tr></thead>
     <tbody>
     {% for claim in claims %}
@@ -43,7 +43,7 @@
           {%- endif %}</td>
         <td class="c-date">{{ claim.created_at|localtime }}</td>
         <td class="c-sub">{{ claim.submitter.name or claim.submitter.email }}</td>
-        <td class="c-desc">{{ claim.description|truncate(60) }}</td>
+        <td class="c-desc">{% if claim.invoice_info %}<span class="desc1">{{ claim.invoice_info|truncate(60) }}</span>{% endif %}{{ claim.description|truncate(60) }}</td>
         <td class="num c-amount">{{ claim.amount_display }}</td>
         <td class="c-status">{% include "_status.html" %}</td>
       </tr>

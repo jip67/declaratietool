@@ -172,6 +172,9 @@ class Claim(Base):
     status: Mapped[str] = mapped_column(String(32), default=Status.RECEIVED.value, index=True)
     source: Mapped[str] = mapped_column(String(16), default="email")  # email | portal
 
+    # Omschrijving 1: leverancier en factuurnummer, voorgesteld op basis van de factuur (aan te passen).
+    invoice_info: Mapped[str] = mapped_column(String(500), default="", server_default="")
+    # Omschrijving 2: de omschrijving van de indiener.
     description: Mapped[str] = mapped_column(Text, default="")
     amount_cents: Mapped[int | None] = mapped_column(Integer, nullable=True)
     iban: Mapped[str] = mapped_column(String(64), default="")

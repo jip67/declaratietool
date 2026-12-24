@@ -16,6 +16,8 @@
       <legend>{{ t('portal.optional_details') }}</legend>
       <label>{{ t('field.amount') }}<input name="amount" inputmode="decimal" value="{{ form.amount }}">
         {% if errors.amount %}<span class="error">{{ t(errors.amount) }}</span>{% endif %}</label>
+      <label>{{ t('field.invoice_info') }}<input name="invoice_info" maxlength="500" value="{{ form.invoice_info }}">
+        <span class="muted small">{{ t('field.invoice_info_hint_new') }}</span></label>
       <label>{{ t('field.description') }}<textarea name="description" rows="3">{{ form.description }}</textarea>
         {% if errors.description %}<span class="error">{{ t(errors.description) }}</span>{% endif %}</label>
       <label>{{ t('field.iban') }}<input name="iban" value="{{ form.iban }}">
