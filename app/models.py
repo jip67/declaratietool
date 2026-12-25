@@ -292,7 +292,12 @@ class Event(Base):
 
 
 class Comment(Base):
-    """Interne opmerking van een bestuurslid. Nooit zichtbaar voor de indiener of een gewone gebruiker."""
+    """Opmerking bij een declaratie.
+
+    Standaard intern: alleen bestuursleden zien hem. Met ``external`` ziet ook de indiener hem
+    (op /c/<token> en, als hij een account heeft, in het portaal). Opmerkingen van de indiener zelf
+    (``by_submitter``) zijn altijd extern.
+    """
 
     __tablename__ = "comments"
 
@@ -301,6 +306,8 @@ class Comment(Base):
     at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     text: Mapped[str] = mapped_column(Text, default="")
+    external: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    by_submitter: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
 
     claim: Mapped[Claim] = relationship(back_populates="comments")
     user: Mapped[User | None] = relationship()

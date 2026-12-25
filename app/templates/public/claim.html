@@ -37,6 +37,10 @@
       <input name="account_holder" value="{{ form.account_holder }}" required>
       {% if errors.account_holder %}<span class="error">{{ t(errors.account_holder) }}</span>{% endif %}
     </label>
+    <label>{{ t('comments.submitter_field') }}
+      <textarea name="comment" rows="2" maxlength="5000">{{ form.comment|default('') }}</textarea>
+      <span class="muted small">{{ t('comments.submitter_hint') }}</span>
+    </label>
     <label class="check"><input type="checkbox" name="remember" value="true" checked> {{ t('public.remember') }}</label>
     <label class="check"><input type="checkbox" name="updates" value="true"{% if claim.submitter.status_updates %} checked{% endif %}> {{ t('public.updates') }}</label>
     <button class="primary">{{ t('public.submit') if claim.status == 'received' else t('action.save') }}</button>
@@ -57,5 +61,7 @@
   </form>
   {% endif %}
   {% endif %}
+
+  {% with comments=claim.comments|selectattr('external')|list %}{% include "_external_comments.html" %}{% endwith %}
 </section>
 {% endblock %}

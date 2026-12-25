@@ -20,7 +20,7 @@ from sqlalchemy.orm import Session
 from . import approval_links, invoice_reader, mailer, notifications, storage
 from .config import get_settings
 from .i18n import translate
-from .models import ROLE_FOR_STATUS, Attachment, Claim, Event, Role, Status, Submitter, User, UserEmail, utcnow
+from .models import ROLE_FOR_STATUS, Attachment, Claim, Comment, Event, Role, Status, Submitter, User, UserEmail, utcnow
 from .security import format_iban, normalize_iban
 from .stamping import SignatureError, normalize_signature, preview_path, stamp_file, stamp_lines
 
@@ -444,6 +444,22 @@ def create_test_claim(db: Session, admin: User, files: list[tuple[str, str, byte
                          created_by=admin if source == "portal" else None, test_user=admin)
     log_event(db, claim, "test_created", admin)
     return claim
+
+
+COMMENT_MAX = 5000
+
+
+def add_comment(
+    db: Session, claim: Claim, text: str, *, user: User | None = None, external: bool = False,
+    by_submitter: bool = False,
+) -> Comment | None:
+    """Voegt een opmerking toe; lege tekst doet niets. Een opmerking van de indiener is altijd extern."""
+    text = (text or "").strip()[:COMMENT_MAX]
+    if not text:
+        return None
+    comment = Comment(claim=claim, user=user, text=text, external=external or by_submitter, by_submitter=by_submitter)
+    db.add(comment)
+    return comment
 
 
 def complete_details(

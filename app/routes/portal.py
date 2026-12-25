@@ -122,6 +122,8 @@ async def new_claim(
     invoice_info: str = Form(""),
     amount: str = Form(""),
     signed_by: str = Form(""),
+    comment: str = Form(""),
+    comment_external: bool = Form(False),
     files: list[UploadFile] = File(default=[]),
     user: User = Depends(current_user),
     db: Session = Depends(get_db),
@@ -130,7 +132,8 @@ async def new_claim(
         # Een gebruiker dient altijd voor zichzelf in.
         email, name = user.email, user.name
     form = {"email": email, "name": name, "iban": iban, "account_holder": account_holder,
-            "description": description, "invoice_info": invoice_info, "amount": amount, "signed_by": signed_by}
+            "description": description, "invoice_info": invoice_info, "amount": amount, "signed_by": signed_by,
+            "comment": comment, "comment_external": comment_external}
     errors = {}
     signers = _signers(db, user)
     signer = None
@@ -170,6 +173,9 @@ async def new_claim(
     if signer is not None:
         # Factuur die de voorzitter al tekende: de paraafstap vervalt zodra de gegevens compleet zijn.
         workflow.mark_signed_on_paper(db, claim, user, signer)
+    # Een gebruiker dient voor zichzelf in: zijn opmerking is altijd zichtbaar voor hem (extern).
+    # Een bestuurslid kiest zelf; standaard intern.
+    workflow.add_comment(db, claim, comment, user=user, external=comment_external, by_submitter=not user.is_staff)
     if details_given:
         workflow.complete_details(
             db, claim, iban=iban, account_holder=account_holder, description=description,
@@ -255,24 +261,21 @@ def claim_action(
     return RedirectResponse(f"/portal/claims/{claim_id}", status_code=303)
 
 
-# ---------------------------------------------------------------- interne opmerkingen
-
-COMMENT_MAX = 5000
+# ---------------------------------------------------------------- opmerkingen
 
 
 @router.post("/claims/{claim_id}/comments")
 def add_comment(
     claim_id: int,
     text: str = Form(""),
+    external: bool = Form(False),
     user: User = Depends(require_staff),
     db: Session = Depends(get_db),
 ):
-    """Interne opmerking van een bestuurslid; de indiener ziet deze nooit."""
+    """Opmerking van een bestuurslid; standaard intern, met 'external' ziet de indiener hem ook."""
     claim = _claim(db, claim_id, user)
-    text = text.strip()[:COMMENT_MAX]
-    if not text:
+    if workflow.add_comment(db, claim, text, user=user, external=external) is None:
         return RedirectResponse(f"/portal/claims/{claim_id}?error=comment_required#comments", status_code=303)
-    db.add(Comment(claim=claim, user=user, text=text))
     db.commit()
     return RedirectResponse(f"/portal/claims/{claim_id}#comments", status_code=303)
 

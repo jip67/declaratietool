@@ -100,7 +100,7 @@ def test_internal_comments_only_for_staff(db, client, staff):
     r = client.post(f"/portal/claims/{claim.id}/comments", data={"text": "Geheime notitie"}, follow_redirects=False)
     assert r.status_code == 303
     page = client.get(f"/portal/claims/{claim.id}").text
-    assert "Geheime notitie" in page and "niet zichtbaar voor indiener" in page and "Vera Voorzitter" in page
+    assert "Geheime notitie" in page and "badge-internal" in page and "Vera Voorzitter" in page
 
     # Leeg mag niet.
     r = client.post(f"/portal/claims/{claim.id}/comments", data={"text": "  "}, follow_redirects=False)
@@ -126,7 +126,7 @@ def test_dashboard_shows_comment_icon_for_staff_only(db, client, staff):
     client.post(f"/portal/claims/{claim.id}/comments", data={"text": "Eerste"})
     client.post(f"/portal/claims/{claim.id}/comments", data={"text": "Bon nagevraagd"})
     page = client.get("/portal").text
-    assert "comment-flag" in page and "2 interne opmerking(en)" in page and "Bon nagevraagd" in page
+    assert "comment-flag" in page and "2 opmerking(en)" in page and "Bon nagevraagd" in page
     client.cookies.clear()
     login(client, "indiener@example.org")
     page = client.get("/portal").text

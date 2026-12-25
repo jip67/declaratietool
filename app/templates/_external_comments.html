@@ -1,0 +1,11 @@
+{#- Opmerkingen die de indiener mag zien (extern of van de indiener zelf). Verwacht: comments, claim. -#}
+{% if comments %}
+<section id="comments">
+  <h2>{{ t('comments.external_title') }}</h2>
+  <ul class="comments">
+  {% for c in comments %}
+    <li{% if c.by_submitter %} class="by-submitter"{% endif %}><span class="muted">{{ c.at|localtime }} · {% if c.by_submitter %}{{ t('comments.you') }}{% else %}{{ c.user.name if c.user else t('comments.unknown_user') }}{% endif %}</span>{{ c.text }}</li>
+  {% endfor %}
+  </ul>
+</section>
+{% endif %}

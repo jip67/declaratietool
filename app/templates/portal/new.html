@@ -25,6 +25,11 @@
       <label>{{ t('field.account_holder') }}<input name="account_holder" value="{{ form.account_holder }}">
         {% if errors.account_holder %}<span class="error">{{ t(errors.account_holder) }}</span>{% endif %}</label>
     </fieldset>
+    <label>{{ t('comments.submitter_field') if not user.is_staff else t('comments.new') }}
+      <textarea name="comment" rows="2" maxlength="5000">{{ form.comment|default('') }}</textarea>
+      {% if not user.is_staff %}<span class="muted small">{{ t('comments.submitter_hint') }}</span>{% endif %}
+    </label>
+    {% if user.is_staff %}<label class="check"><input type="checkbox" name="comment_external" value="true"{% if form.comment_external %} checked{% endif %}> {{ t('comments.make_external') }}</label>{% endif %}
     {% if signers %}
     <label>{{ t('signed.new_label') }}
       <select name="signed_by">

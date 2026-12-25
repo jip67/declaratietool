@@ -73,6 +73,7 @@ def claim_submit(
     amount: str = Form(""),
     remember: bool = Form(False),
     updates: bool = Form(False),
+    comment: str = Form(""),
     db: Session = Depends(get_db),
 ):
     claim = _claim(db, token)
@@ -82,12 +83,14 @@ def claim_submit(
     errors, cents = validate_details(iban, account_holder, description, amount)
     if errors:
         form = {"iban": iban, "account_holder": account_holder, "description": description, "amount": amount,
-                "invoice_info": invoice_info}
+                "invoice_info": invoice_info, "comment": comment}
         return render(
             request, "public/claim.html", lang, status_code=422,
             claim=claim, form=form, errors=errors, editable=True, saved=False, updates_saved=False,
         )
     claim.submitter.status_updates = updates
+    # Vóór complete_details, zodat de opmerking al bij de declaratie staat als de voorzitter de melding krijgt.
+    workflow.add_comment(db, claim, comment, by_submitter=True)
     workflow.complete_details(
         db, claim, iban=iban, account_holder=account_holder, description=description,
         invoice_info=invoice_info, amount_cents=cents, remember=remember,
