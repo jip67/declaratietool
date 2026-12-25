@@ -123,8 +123,7 @@
     {% if claim.comments %}
     <ul class="comments">
     {% for c in claim.comments %}
-      <li{% if c.external %} class="external"{% endif %}><span class="muted">{{ c.at|localtime }} · {% if c.by_submitter %}{{ claim.submitter.name or claim.submitter.email }} ({{ t('comments.submitter') }}){% else %}{{ c.user.name if c.user else t('comments.unknown_user') }}{% endif %}
-        {% if c.external %}<span class="badge-external">{{ t('comments.badge_external') }}</span>{% else %}<span class="badge-internal">{{ t('comments.badge') }}</span>{% endif %}</span>{{ c.text }}</li>
+      <li class="{{ 'external' if c.external else 'internal' }}"><span class="muted">{{ c.at|localtime }} · {% if c.by_submitter %}{{ claim.submitter.name or claim.submitter.email }} ({{ t('comments.submitter') }}){% else %}{{ c.user.name if c.user else t('comments.unknown_user') }}{% endif %} {% if c.external %}<span class="badge-external">{{ t('comments.badge_external') }}</span>{% else %}<span class="badge-internal">{{ t('comments.badge') }}</span>{% endif %}</span>{{ c.text }}</li>
     {% endfor %}
     </ul>
     {% else %}<p class="muted">{{ t('comments.empty') }}</p>{% endif %}
