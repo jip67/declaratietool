@@ -118,20 +118,23 @@
 
   {% if user.is_staff and not (simple and not claim.comments) %}
   <section class="internal" id="comments">
-    <h2>{{ t('comments.title') }} <span class="badge-internal">{{ t('comments.badge') }}</span></h2>
+    <h2>{{ t('comments.title') }}</h2>
     <p class="muted">{{ t('comments.hint') }}</p>
     {% if claim.comments %}
     <ul class="comments">
     {% for c in claim.comments %}
-      <li><span class="muted">{{ c.at|localtime }} · {{ c.user.name if c.user else t('comments.unknown_user') }}</span>{{ c.text }}</li>
+      <li class="{{ 'external' if c.external else 'internal' }}"><span class="muted">{{ c.at|localtime }} · {% if c.by_submitter %}{{ claim.submitter.name or claim.submitter.email }} ({{ t('comments.submitter') }}){% else %}{{ c.user.name if c.user else t('comments.unknown_user') }}{% endif %} {% if c.external %}<span class="badge-external">{{ t('comments.badge_external') }}</span>{% else %}<span class="badge-internal">{{ t('comments.badge') }}</span>{% endif %}</span>{{ c.text }}</li>
     {% endfor %}
     </ul>
     {% else %}<p class="muted">{{ t('comments.empty') }}</p>{% endif %}
     <form method="post" action="/portal/claims/{{ claim.id }}/comments">
       <label>{{ t('comments.new') }}<textarea name="text" rows="2" maxlength="5000" required></textarea></label>
+      <label class="check"><input type="checkbox" name="external" value="true"> {{ t('comments.make_external') }}</label>
       <button>{{ t('comments.add') }}</button>
     </form>
   </section>
+  {% elif not user.is_staff %}
+  {% with comments=claim.comments|selectattr('external')|list %}{% include "_external_comments.html" %}{% endwith %}
   {% endif %}
 
   {% if can_undo %}

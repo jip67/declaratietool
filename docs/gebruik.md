@@ -108,9 +108,15 @@ aan met dat adres als indiener), dan zet niet de voorzitter maar iemand anders d
   declaraties een ander en stuurt die de taak.
 - Staat het vinkje bij niemand aan, dan keurt de voorzitter zijn eigen declaratie goed zoals altijd.
 
-## Interne opmerkingen
+## Opmerkingen
 
-Onderaan elke declaratie staat het blok **Interne opmerkingen**, met het label *intern, niet zichtbaar voor indiener*. Voorzitter, boekhouder, secretaris en beheerder kunnen daar extra informatie kwijt, bijvoorbeeld "bon nagevraagd bij de penningmeester". Elke opmerking krijgt naam en tijdstip. De indiener ziet ze nooit: niet op de pagina van de persoonlijke link, niet in mails en ook niet als hij inlogt met de rol Gebruiker.
+Onderaan elke declaratie staat het blok **Opmerkingen**. Voorzitter, boekhouder, secretaris en beheerder kunnen daar extra informatie kwijt, bijvoorbeeld "bon nagevraagd bij de penningmeester". Elke opmerking krijgt naam en tijdstip.
+
+- Een opmerking is standaard **intern** (label *intern*): de indiener ziet hem niet, niet op de pagina van de persoonlijke link en ook niet als hij inlogt met de rol Gebruiker.
+- Vink **Ook zichtbaar voor de indiener** aan om een opmerking **extern** te maken (label *zichtbaar voor indiener*). De indiener ziet hem dan onder **Opmerkingen** op de pagina van zijn persoonlijke link, en in het portaal als hij een account heeft.
+- De indiener kan bij het indienen (op de persoonlijke link, of via Nieuwe declaratie als Gebruiker) een **opmerking** meegeven. Die is altijd extern en staat bij het bestuur met *(indiener)* achter de naam.
+- Opmerkingen staan nooit in mails.
+- Bij **Nieuwe declaratie** kan een bestuurslid meteen een opmerking toevoegen, met hetzelfde vinkje.
 
 ## Stap ongedaan maken
 
