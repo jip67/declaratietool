@@ -1,9 +1,11 @@
 {% set order = ['received', 'submitted', 'approved', 'payment_prepared', 'paid'] %}
+{% set scheduled = payment_scheduled(claim) %}
 <ol class="steps">
 {% for s in order %}
   {% set idx = order.index(claim.status) if claim.status in order else -1 %}
-  <li class="{% if loop.index0 < idx or claim.status == 'paid' %}done{% elif loop.index0 == idx %}current{% endif %}">{{ t('step.' ~ s) }}</li>
+  {% if scheduled and s == 'paid' %}<li class="current">{{ t('status.paid_scheduled') }}</li>
+  {% else %}<li class="{% if loop.index0 < idx or claim.status == 'paid' %}done{% elif loop.index0 == idx %}current{% endif %}">{{ t('step.' ~ s) }}</li>{% endif %}
 {% endfor %}
 </ol>
 {% if claim.status == 'rejected' %}<p class="error">{{ t('status.rejected') }}{% if claim.rejection_reason %}: {{ claim.rejection_reason }}{% endif %}</p>{% endif %}
-{% if claim.status == 'paid' %}<p class="payment-note {{ 'scheduled' if payment_scheduled(claim) else 'success' }}">{{ payment_note(claim, lang) }}</p>{% endif %}
+{% if claim.status == 'paid' %}<p class="payment-note {{ 'scheduled' if scheduled else 'success' }}">{{ payment_note(claim, lang) }}</p>{% endif %}

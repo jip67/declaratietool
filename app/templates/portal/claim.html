@@ -30,12 +30,21 @@
     <form method="post" action="/portal/claims/{{ claim.id }}/action" class="pay">
       <input type="hidden" name="action" value="pay">
       {% set first, today, last = payment_date_bounds() %}
-      <label>{{ t('field.payment_date') }}
-        <input type="date" name="payment_date" value="{{ today.isoformat() }}" required
-               min="{{ first.isoformat() }}" max="{{ last.isoformat() }}">
-        <span class="muted small">{{ t('field.payment_date_hint') }}</span>
-      </label>
-      <button class="primary">{{ t('action.pay') }}</button>
+      <fieldset class="pay-choice">
+        <legend>{{ t('pay.question') }}</legend>
+        <label class="pay-option"><input type="radio" name="payment_when" value="today" required data-button="{{ t('action.pay') }}">
+          <span><strong>{{ t('pay.today') }}</strong> <span class="muted small">{{ today.isoformat()|longdate(lang) }}</span></span></label>
+        <label class="pay-option"><input type="radio" name="payment_when" value="scheduled" required data-button="{{ t('action.pay_scheduled') }}">
+          <span><strong>{{ t('pay.scheduled') }}</strong>
+            <input type="date" name="scheduled_date" aria-label="{{ t('pay.scheduled_date') }}"
+                   min="{{ (today + timedelta(days=1)).isoformat() }}" max="{{ last.isoformat() }}">
+            <span class="muted small">{{ t('pay.scheduled_hint') }}</span></span></label>
+        <label class="pay-option"><input type="radio" name="payment_when" value="earlier" required data-button="{{ t('action.pay') }}">
+          <span><strong>{{ t('pay.earlier') }}</strong>
+            <input type="date" name="earlier_date" aria-label="{{ t('pay.earlier_date') }}"
+                   min="{{ first.isoformat() }}" max="{{ (today - timedelta(days=1)).isoformat() }}"></span></label>
+      </fieldset>
+      <button class="primary" data-default="{{ t('action.pay_confirm') }}">{{ t('action.pay_confirm') }}</button>
     </form>
     {% endif %}
     {% endif %}

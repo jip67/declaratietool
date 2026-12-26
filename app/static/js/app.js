@@ -38,3 +38,31 @@ if (allow && standalone && "setAppBadge" in navigator && "Notification" in windo
     });
   });
 }
+
+// Betaling vastleggen: de datum hoort bij de gekozen optie, en de knop zegt wat er gebeurt.
+document.querySelectorAll("form.pay").forEach((form) => {
+  const button = form.querySelector("button.primary");
+  const update = (focus) => {
+    let label = button.dataset.default;
+    form.querySelectorAll("input[name=payment_when]").forEach((radio) => {
+      const date = radio.closest("label").querySelector("input[type=date]");
+      if (date) date.required = radio.checked;
+      if (radio.checked) {
+        label = radio.dataset.button || label;
+        if (focus && date && !date.value) date.focus();
+      }
+    });
+    button.textContent = label;
+  };
+  form.addEventListener("change", (event) => {
+    if (event.target.name === "payment_when") update(true);
+  });
+  // Wie eerst een datum invult, kiest daarmee die optie.
+  form.querySelectorAll("input[type=date]").forEach((date) => {
+    date.addEventListener("input", () => {
+      const radio = date.closest("label").querySelector("input[name=payment_when]");
+      if (!radio.checked) { radio.checked = true; update(false); }
+    });
+  });
+  update(false);
+});

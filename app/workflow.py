@@ -300,7 +300,19 @@ def notify_submitter_status(claim: Claim, always: bool = False) -> None:
     if claim.status_enum == Status.REJECTED and claim.rejection_reason:
         extra = translate("mail.status.reason", lang, reason=claim.rejection_reason)
     status_label = status_text(claim, lang)
-    if claim.status_enum == Status.PAID:
+    if payment_scheduled(claim):
+        # Ingepland: de datum in het onderwerp en een duidelijke alinea met bedrag en rekening.
+        when = long_date(effective_payment_date(claim), lang)
+        status_label = translate("status.paid_scheduled_on", lang, date=when)
+        extra = translate(
+            "mail.status.scheduled",
+            lang,
+            date=when,
+            amount=claim.amount_display,
+            iban=format_iban(claim.iban),
+            holder=claim.account_holder,
+        )
+    elif claim.status_enum == Status.PAID:
         extra = payment_note(claim, lang) + "\n"
     mailer.send(
         mailer.Mail(
@@ -692,6 +704,33 @@ def parse_payment_date(value: str) -> date:
     if not first <= result <= last:
         raise WorkflowError("payment_date_range")
     return result
+
+
+def choose_payment_date(choice: str, scheduled: str = "", earlier: str = "", legacy: str = "") -> date:
+    """De keuze van de secretaris: vandaag betaald, ingepland op een latere datum of eerder betaald.
+
+    Zonder keuze (oud formulier of een andere aanroep) geldt legacy: het losse datumveld, leeg is vandaag.
+    """
+    today = local_today()
+    if choice == "today":
+        return today
+    if choice == "scheduled":
+        if not (scheduled or "").strip():
+            raise WorkflowError("payment_scheduled_missing")
+        result = parse_payment_date(scheduled)
+        if result <= today:
+            raise WorkflowError("payment_scheduled_future")
+        return result
+    if choice == "earlier":
+        if not (earlier or "").strip():
+            raise WorkflowError("payment_earlier_missing")
+        result = parse_payment_date(earlier)
+        if result >= today:
+            raise WorkflowError("payment_earlier_past")
+        return result
+    if choice:
+        raise WorkflowError("payment_date_invalid")
+    return parse_payment_date(legacy)
 
 
 def mark_paid(db: Session, claim: Claim, user: User, payment_date: date | None = None) -> None:
