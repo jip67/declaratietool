@@ -1,6 +1,7 @@
 """Gedeelde hulpmiddelen voor de webpagina's."""
 
 import base64
+from datetime import timedelta
 from pathlib import Path
 
 from fastapi import Depends, HTTPException, Request
@@ -24,6 +25,7 @@ templates.env.globals["payment_note"] = payment_note
 templates.env.globals["payment_scheduled"] = payment_scheduled
 templates.env.globals["substitute_note"] = substitute_note
 templates.env.globals["payment_date_bounds"] = payment_date_bounds
+templates.env.globals["timedelta"] = timedelta
 templates.env.filters["longdate"] = long_date_text
 
 # Bijlagen die een browser zelf kan tonen; HEIC/HEIF lukt alleen in Safari.

@@ -48,8 +48,15 @@ form.inline { display: inline; }
 .row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
 .error { color: var(--danger); font-weight: 400; }
 .success { color: var(--success); }
-.payment-note.scheduled { color: var(--muted); font-weight: 600; }
 form.pay label { max-width: 20rem; }
+fieldset.pay-choice { padding: .5rem 1rem .75rem; max-width: 34rem; }
+fieldset.pay-choice legend { font-weight: 600; padding: 0 .25rem; }
+label.pay-option { display: flex; gap: .6rem; align-items: flex-start; max-width: none; font-weight: 400; padding: .55rem .6rem; margin: .35rem 0; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
+label.pay-option > input[type=radio] { display: inline-block; width: auto; margin: .3rem 0 0; flex: none; }
+label.pay-option > span { flex: 1; }
+label.pay-option:has(> input:checked) { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+label.pay-option input[type=date] { max-width: 12rem; }
+.payment-note.scheduled { color: var(--s-prepared); background: var(--s-prepared-bg); padding: .6rem .8rem; border-radius: 6px; }
 .muted { color: var(--muted); }
 .small { font-size: .85rem; font-weight: 400; }
 .visually-hidden { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
@@ -252,6 +259,7 @@ ul.history li .muted { display: block; font-size: .8rem; }
 .status-approved { color: var(--s-approved); background: var(--s-approved-bg); }
 .status-payment_prepared { color: var(--s-prepared); background: var(--s-prepared-bg); }
 .status-paid { color: var(--s-paid); background: var(--s-paid-bg); }
+.status-scheduled { color: var(--s-prepared); background: var(--s-prepared-bg); }
 .status-rejected { color: var(--s-rejected); background: var(--s-rejected-bg); }
 
 button.link { font-weight: inherit; }

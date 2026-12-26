@@ -216,6 +216,9 @@ def claim_action(
     signature: str = Form(""),
     remember_signature: bool = Form(False),
     payment_date: str = Form(""),
+    payment_when: str = Form(""),
+    scheduled_date: str = Form(""),
+    earlier_date: str = Form(""),
     chair_id: str = Form(""),
     user: User = Depends(current_user),
     db: Session = Depends(get_db),
@@ -233,7 +236,11 @@ def claim_action(
             workflow.approve(db, claim, user, signature=drawn, remember_signature=remember_signature)
         elif action == "pay":
             # Alleen de datum controleren als deze gebruiker de stap ook mag zetten; anders meldt mark_paid dat.
-            when = workflow.parse_payment_date(payment_date) if claim.acts_as(user, Role.SECRETARY) else None
+            when = (
+                workflow.choose_payment_date(payment_when, scheduled_date, earlier_date, legacy=payment_date)
+                if claim.acts_as(user, Role.SECRETARY)
+                else None
+            )
             workflow.mark_paid(db, claim, user, payment_date=when)
         elif action == "signed_on_paper":
             chair = db.get(User, cid) if (cid := _parse_id(chair_id)) else None

@@ -1,2 +1,2 @@
-<span class="badge status-{{ claim.status }}">{{ t('status.' ~ claim.status) }}</span>
+{% if payment_scheduled(claim) %}<span class="badge status-scheduled">{{ t('status.paid_scheduled') }}</span>{% else %}<span class="badge status-{{ claim.status }}">{{ t('status.' ~ claim.status) }}</span>{% endif %}
 {% if claim.is_test %} <span class="badge test" title="{{ t('test.badge_title') }}">{{ t('test.badge') }}</span>{% endif %}
